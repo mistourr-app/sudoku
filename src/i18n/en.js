@@ -14,7 +14,8 @@ export const BRAND = Object.freeze({
   tagline: 'take your time.',
   line: 'Every number in its place.',
   description: 'A quiet sudoku. Four difficulties, honest hints, offline, no accounts, no noise.',
-  version: '0.1.0',
+  privacyUrl: './privacy.html',
+  version: '1.0.0',
 });
 
 export const en = {
@@ -266,6 +267,7 @@ export const en = {
     storageUnavailable: 'Saving is unavailable in this browser mode. The game still works.',
     about: 'About',
     aboutLine: 'A Quiet Sudoku - take your time.',
+    privacy: 'Privacy policy',
     musicCredit: 'Ambient music: "Ana" provided by mobygratis.',
     version: 'Version',
     noAccount: 'No account. No ads. No analytics.',

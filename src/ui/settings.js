@@ -133,6 +133,13 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
     resetButton,
     section('settings.about'),
     createElement('p', { class: 'sheet__note', text: t('settings.aboutLine') }),
+    createElement('p', { class: 'sheet__note sheet__note--meta' }, [
+      createElement('a', {
+        class: 'sheet__link',
+        href: BRAND.privacyUrl,
+        text: t('settings.privacy'),
+      }),
+    ]),
     createElement('p', {
       class: 'sheet__note sheet__note--meta',
       text: t('settings.musicCredit'),

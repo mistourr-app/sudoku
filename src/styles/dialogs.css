@@ -250,6 +250,16 @@
   font-size: 11px;
 }
 
+.sheet__link {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sheet__link:hover {
+  color: var(--ink);
+}
+
 .sheet__note--warning {
   padding-left: 8px;
   border-left: 2px solid var(--warning);

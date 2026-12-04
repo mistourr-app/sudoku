@@ -58,6 +58,9 @@ function createUpdateToast() {
 async function registerServiceWorker() {
   const env = document.querySelector('meta[name="app-env"]')?.getAttribute('content');
   if (env !== 'production') return;
+  // The Android shell bundles every asset inside the APK. A service worker
+  // there only risks serving an older build after an app update.
+  if (params.get('shell') === 'android') return;
   if (!('serviceWorker' in navigator)) return;
 
   let updateToast = null;
