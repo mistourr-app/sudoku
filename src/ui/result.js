@@ -225,19 +225,12 @@ export function createResultView({ mount, onNewPuzzle, onMenu }) {
     hintsValue.textContent = String(hints);
     bestValue.textContent = hasBest ? formatDuration(best) : t('result.noTime');
 
-    if (!timerEnabled) {
-      newBest.hidden = true;
-    } else if (isNewBest) {
+    if (timerEnabled && isNewBest) {
       newBest.hidden = false;
       newBest.textContent = t('result.newBest', { difficulty: t(`difficulties.${difficulty}`) });
       newBest.classList.add('is-best');
-    } else if (hasBest) {
-      newBest.hidden = false;
-      newBest.textContent = t('result.personalBest', { time: formatDuration(best) });
-      newBest.classList.remove('is-best');
     } else {
-      newBest.hidden = false;
-      newBest.textContent = t('result.noBest');
+      newBest.hidden = true;
       newBest.classList.remove('is-best');
     }
 

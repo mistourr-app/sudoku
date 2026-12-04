@@ -98,7 +98,7 @@ export function createHintView({ mount, onApply, onDismiss }) {
   const body = createElement('div', { class: 'hint__body' }, [figure, copy]);
   const legend = createElement(
     'ul',
-    { class: 'hint__legend', 'aria-hidden': 'true' },
+    { class: 'hint__legend', 'aria-hidden': 'true', hidden: true },
     [
       ['mark--candidate', 'hint.legendCandidate'],
       ['mark--fit', 'hint.legendOnlyFit'],
@@ -171,6 +171,7 @@ export function createHintView({ mount, onApply, onDismiss }) {
       values.length === CELLS;
 
     figure.hidden = !hasDiagram;
+    legend.hidden = !hasDiagram;
     body.classList.toggle('is-text-only', !hasDiagram);
     if (hasDiagram) {
       renderDiagram({ diagram, values, row, col, digit });

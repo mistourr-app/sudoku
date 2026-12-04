@@ -171,8 +171,8 @@
 @media (max-height: 700px) {
   .hint {
     position: relative;
-    gap: 2px;
-    padding-top: 4px;
+    gap: 1.5px;
+    padding-top: 2px;
   }
 
   .hint__head {
@@ -241,12 +241,12 @@
   }
 
   .hint__legend {
-    margin-top: 4px;
+    margin-top: 2px;
     gap: 3px 10px;
   }
 
   .hint__actions {
-    margin-top: 2px;
+    margin-top: 0;
   }
 
   .screen--game:has(.hint-mount:not([hidden])) .game-status {
@@ -384,13 +384,13 @@
 
 @media (max-height: 700px) {
   .result {
-    padding-top: 6px;
+    padding-top: 4px;
   }
 
   .result__title {
     margin-top: 4px;
-    font-size: 24px;
-    line-height: 24px;
+    font-size: 22px;
+    line-height: 22px;
   }
 
   .result__line {
@@ -469,7 +469,7 @@
   }
 
   .result__actions {
-    margin-top: 6px;
+    margin-top: 4px;
   }
 
   .result__action {
