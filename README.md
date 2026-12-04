@@ -5,7 +5,7 @@ Static web app; works offline after the first load.
 
 ## Play
 
-GitHub Pages URL: `https://<owner>.github.io/a-quiet-sudoku/`
+GitHub Pages URL: `https://mistourr-app.github.io/a-quiet-sudoku/`
 
 ## Run locally
 
