@@ -167,7 +167,20 @@
       external fonts or scripts.
     </p>
 
-    <a class="back" href="./">← Back to A Quiet Sudoku</a>
+    <a class="back" id="back" href="./">← Back to A Quiet Sudoku</a>
   </main>
+  <script>
+    // Keep the exact previous URL when returning from the privacy page.
+    // The Android shell loads index.html?shell=android and must keep that
+    // query so it does not register a service worker inside the APK.
+    (function () {
+      var back = document.getElementById('back');
+      if (!back || history.length < 2) return;
+      back.addEventListener('click', function (event) {
+        event.preventDefault();
+        history.back();
+      });
+    })();
+  </script>
 </body>
 </html>
