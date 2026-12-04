@@ -1,0 +1,478 @@
+/*
+ * Functional micrographics: Hint technique window and Result evidence.
+ * Loaded after controls.css; Home and Game keep their ordinary UI.
+ */
+
+/* Hint diagram ------------------------------------------------------------- */
+
+.hint__body {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.hint__body.is-text-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hint__figure {
+  width: 72px;
+  margin: 0;
+}
+
+.hint__diagram {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.hint__cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.hint__diagram .hint__cell:nth-child(3n) {
+  border-right: 0;
+}
+
+.hint__diagram .hint__cell:nth-child(n + 7) {
+  border-bottom: 0;
+}
+
+.hint__cell.is-target {
+  background: var(--accent-soft);
+}
+
+.hint__cell.is-target::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--accent);
+  pointer-events: none;
+}
+
+.hint__digit {
+  position: relative;
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint__candidates {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  width: 100%;
+  padding: 1px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 400;
+  line-height: 8px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint__candidate {
+  display: block;
+  width: 7px;
+  text-align: center;
+}
+
+.hint__candidate.is-fit {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.hint__copy {
+  min-width: 0;
+}
+
+.hint__where {
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 6px;
+}
+
+.hint__legend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.hint__mark {
+  display: block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+}
+
+.hint__mark.mark--candidate {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.hint__mark.mark--fit {
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.hint__mark.mark--fixed {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.hint__mark.mark--fixed::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: var(--ink-2);
+}
+
+/* Compact Hint: diagram left, copy right, actions below. The status line is
+   suppressed while Hint replaces the keypad so 360 × 640 does not scroll. */
+@media (max-height: 700px) {
+  .hint {
+    position: relative;
+    gap: 2px;
+    padding-top: 4px;
+  }
+
+  .hint__head {
+    position: absolute;
+    top: 4px;
+    right: 0;
+    height: 17px;
+    align-items: center;
+  }
+
+  .hint__kicker {
+    display: none;
+  }
+
+  .hint__counter {
+    font-size: 8px;
+  }
+
+  .hint__title {
+    min-height: 17px;
+    padding-right: 86px;
+    font-size: 15px;
+    line-height: 17px;
+  }
+
+  .hint__body {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 2px;
+    padding-top: 6px;
+  }
+
+  .hint__body.is-text-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hint__figure,
+  .hint__diagram {
+    width: 56px;
+    height: 56px;
+  }
+
+  .hint__digit {
+    font-size: 9px;
+  }
+
+  .hint__candidates {
+    padding: 0;
+    font-size: 8px;
+    line-height: 7px;
+  }
+
+  .hint__candidate {
+    width: 6px;
+  }
+
+  .hint__where {
+    margin-bottom: 3px;
+    font-size: 8px;
+    line-height: 1.2;
+  }
+
+  .hint__text {
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  .hint__legend {
+    margin-top: 4px;
+    gap: 3px 10px;
+  }
+
+  .hint__actions {
+    margin-top: 2px;
+  }
+
+  .screen--game:has(.hint-mount:not([hidden])) .game-status {
+    display: none;
+  }
+}
+
+/* Result evidence --------------------------------------------------------- */
+
+.result__stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.result__value--best {
+  font-variant-numeric: tabular-nums;
+}
+
+.result__evidence {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.result__micro-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.result__pace {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 104px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.result__pace-graph {
+  height: 24px;
+}
+
+.result__pace-svg {
+  display: block;
+  width: 96px;
+  height: 24px;
+}
+
+.result__pace-note {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.3;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.result__pace-note.is-best {
+  color: var(--accent);
+}
+
+.result__map {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.result__map-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.result__map-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(9, minmax(0, 1fr));
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.result__map-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.result__map-cell:nth-child(9n) {
+  border-right: 0;
+}
+
+.result__map-cell:nth-child(n + 73) {
+  border-bottom: 0;
+}
+
+.result__map-cell:nth-child(9n + 3),
+.result__map-cell:nth-child(9n + 6) {
+  border-right-color: var(--line-strong);
+}
+
+.result__map-cell:nth-child(n + 19):nth-child(-n + 27),
+.result__map-cell:nth-child(n + 46):nth-child(-n + 54) {
+  border-bottom-color: var(--line-strong);
+}
+
+.result__map-cell.is-hint::after {
+  content: "";
+  position: absolute;
+  inset: 2.5px;
+  background: var(--ink-2);
+}
+
+.result__map-count {
+  padding-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  line-height: 1.3;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-height: 700px) {
+  .result {
+    padding-top: 6px;
+  }
+
+  .result__title {
+    margin-top: 4px;
+    font-size: 24px;
+    line-height: 24px;
+  }
+
+  .result__line {
+    display: none;
+  }
+
+  .result__stats {
+    margin-top: 4px;
+  }
+
+  .result__stat {
+    padding: 3px 6px 4px 0;
+  }
+
+  .result__stat + .result__stat {
+    padding-left: 6px;
+  }
+
+  .result__label {
+    letter-spacing: 0.08em;
+  }
+
+  .result__value {
+    margin-top: 2px;
+    font-size: 15px;
+  }
+
+  .result__value--word {
+    font-size: 13px;
+  }
+
+  .result__best-line {
+    display: none;
+  }
+
+  .result__evidence {
+    gap: 12px;
+    margin-top: 5px;
+    padding-top: 4px;
+  }
+
+  .result__micro-label {
+    font-size: 9px;
+  }
+
+  .result__pace {
+    width: 92px;
+    gap: 3px;
+  }
+
+  .result__pace-graph {
+    height: 21px;
+  }
+
+  .result__pace-svg {
+    width: 84px;
+    height: 21px;
+  }
+
+  .result__pace-note {
+    font-size: 8px;
+    line-height: 1.25;
+  }
+
+  .result__map-grid {
+    width: 54px;
+    height: 54px;
+  }
+
+  .result__map-cell.is-hint::after {
+    inset: 1.5px;
+  }
+
+  .result__map-count {
+    font-size: 8px;
+  }
+
+  .result__actions {
+    margin-top: 6px;
+  }
+
+  .result__action {
+    height: 44px;
+  }
+}

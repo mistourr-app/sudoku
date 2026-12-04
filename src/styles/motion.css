@@ -1,0 +1,353 @@
+/* Quiet motion: 120–200 ms, ease-out, no bounce, no layout properties.
+   This file is intentionally last so it can sit on top of component styles. */
+
+:root {
+  --press-shift: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-shift: 0px;
+  }
+}
+
+[data-motion="reduced"] {
+  --press-shift: 0px;
+}
+
+/* Selection ---------------------------------------------------------------
+   The fill changes instantly. Only the inset frame gets a short accent so the
+   grid itself never moves. */
+
+.cell.is-selected::before {
+  transform-origin: center;
+  animation: cell-select-in var(--motion-fast) var(--ease-out);
+}
+
+@keyframes cell-select-in {
+  from {
+    opacity: 0.55;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Entered digits, notes, conflict ----------------------------------------- */
+
+.cell__value.is-entering {
+  animation: digit-in var(--motion-digit) var(--ease-out);
+}
+
+.cell__value.is-leaving {
+  animation: digit-out var(--motion-fast) var(--ease-out) forwards;
+}
+
+@keyframes digit-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes digit-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.98);
+  }
+}
+
+.cell__note {
+  transition:
+    opacity var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out),
+    visibility var(--motion-fast);
+}
+
+.cell.is-conflict .cell__value::after {
+  animation: conflict-rule-in var(--motion-base) var(--ease-out);
+}
+
+@keyframes conflict-rule-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(-50%) scaleX(0.22);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+/* Keypad counters: a short tone change, never a layout step. */
+
+.key__count.is-changing {
+  animation: count-change var(--motion-fast) var(--ease-out);
+}
+
+@keyframes count-change {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Press feedback ----------------------------------------------------------
+   One pixel down, no ripple. Disabled controls keep their static state. */
+
+.btn,
+.icon-button,
+.tool,
+.key,
+.difficulty,
+.home__continue,
+.home__link,
+.sheet-difficulty,
+.segmented__button,
+.toggle,
+.game-top__difficulty {
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.btn:active:not(:disabled),
+.icon-button:active:not(:disabled),
+.tool:active:not(:disabled),
+.key:active:not(:disabled),
+.difficulty:active:not(:disabled),
+.home__continue:active:not(:disabled),
+.home__link:active:not(:disabled),
+.sheet-difficulty:active:not(:disabled),
+.segmented__button:active:not(:disabled),
+.toggle:active:not(:disabled),
+.game-top__difficulty:active:not(:disabled) {
+  transform: translateY(var(--press-shift));
+}
+
+/* Panels replacing each other in the dock --------------------------------- */
+
+.keypad-mount.is-entering,
+.hint-mount.is-entering {
+  animation: panel-in var(--motion-base) var(--ease-out);
+}
+
+.result-mount.is-entering {
+  animation: panel-in var(--motion-slow) var(--ease-out);
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Dialogs ----------------------------------------------------------------
+   Native <dialog> owns focus and modality. @starting-style starts the entry;
+   allow-discrete lets the outgoing frame finish before the top layer is
+   removed. Browsers without these features simply show/hide instantly. */
+
+.dialog--pause {
+  opacity: 0;
+  transition-property: opacity, overlay, display;
+  transition-duration: var(--motion-close);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+.dialog--pause[open] {
+  opacity: 1;
+  transition-duration: var(--motion-base);
+}
+
+.dialog--pause .pause {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity var(--motion-base) var(--ease-out),
+    transform var(--motion-base) var(--ease-out);
+}
+
+.dialog--sheet {
+  opacity: 0;
+  transform: translateY(8px);
+  transition-property: opacity, transform, overlay, display;
+  transition-duration: var(--motion-close);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+.dialog--sheet[open] {
+  opacity: 1;
+  transform: translateY(0);
+  transition-duration: var(--motion-base);
+}
+
+.dialog:not([open]) {
+  pointer-events: none;
+}
+
+.dialog::backdrop {
+  opacity: 0;
+  transition: opacity var(--motion-close) var(--ease-out);
+}
+
+.dialog[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--motion-base);
+}
+
+@starting-style {
+  .dialog--pause[open] {
+    opacity: 0;
+  }
+
+  .dialog--pause[open] .pause {
+    opacity: 0.6;
+    transform: scale(0.99);
+  }
+
+  .dialog--sheet[open] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Screens ----------------------------------------------------------------
+   Home and Game share one grid cell. During a route change they overlap for
+   one quiet crossfade instead of stacking and pushing the page. */
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.screen {
+  grid-area: 1 / 1;
+}
+
+.screen.is-entering {
+  position: relative;
+  z-index: 2;
+  animation: screen-in var(--motion-slow) var(--ease-out);
+}
+
+.screen.is-leaving {
+  pointer-events: none;
+  animation: screen-out var(--motion-fast) var(--ease-out) forwards;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes screen-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion ----------------------------------------------------------
+   The base stylesheet already collapses durations; these rules also remove
+   transform accents so states are immediate, not merely very fast. */
+
+@media (prefers-reduced-motion: reduce) {
+  .cell.is-selected::before,
+  .cell__value.is-entering,
+  .cell__value.is-leaving,
+  .cell.is-conflict .cell__value::after,
+  .key__count.is-changing,
+  .keypad-mount.is-entering,
+  .hint-mount.is-entering,
+  .result-mount.is-entering,
+  .screen.is-entering,
+  .screen.is-leaving {
+    animation: none !important;
+  }
+
+  .cell__note {
+    transition: none !important;
+  }
+
+  .dialog,
+  .dialog::backdrop {
+    transition-duration: 0.01ms !important;
+  }
+
+  .dialog--pause[open],
+  .dialog--pause[open] .pause,
+  .dialog--sheet[open] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .dialog[open]::backdrop {
+    opacity: 1 !important;
+  }
+}
+
+[data-motion="reduced"] .cell.is-selected::before,
+[data-motion="reduced"] .cell__value.is-entering,
+[data-motion="reduced"] .cell__value.is-leaving,
+[data-motion="reduced"] .cell.is-conflict .cell__value::after,
+[data-motion="reduced"] .key__count.is-changing,
+[data-motion="reduced"] .keypad-mount.is-entering,
+[data-motion="reduced"] .hint-mount.is-entering,
+[data-motion="reduced"] .result-mount.is-entering,
+[data-motion="reduced"] .screen.is-entering,
+[data-motion="reduced"] .screen.is-leaving {
+  animation: none !important;
+}
+
+[data-motion="reduced"] .cell__note {
+  transition: none !important;
+}
+
+[data-motion="reduced"] .dialog,
+[data-motion="reduced"] .dialog::backdrop {
+  transition-duration: 0.01ms !important;
+}
+
+[data-motion="reduced"] .dialog--pause[open],
+[data-motion="reduced"] .dialog--pause[open] .pause,
+[data-motion="reduced"] .dialog--sheet[open] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+[data-motion="reduced"] .dialog[open]::backdrop {
+  opacity: 1 !important;
+}

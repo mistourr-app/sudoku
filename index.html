@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F3EFE4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1C1B18" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="A quiet sudoku. Take your time.">
+  <meta name="app-env" content="production">
+  <meta name="app-build" content="a04554b18b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Quiet Sudoku">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>A Quiet Sudoku — take your time.</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./src/styles/tokens.css">
+  <link rel="stylesheet" href="./src/styles/base.css">
+  <link rel="stylesheet" href="./src/styles/layout.css">
+  <link rel="stylesheet" href="./src/styles/board.css">
+  <link rel="stylesheet" href="./src/styles/controls.css">
+  <link rel="stylesheet" href="./src/styles/dialogs.css">
+  <link rel="stylesheet" href="./src/styles/micrographics.css">
+  <link rel="stylesheet" href="./src/styles/motion.css">
+
+  <script>
+    /* Resolve the stored theme before first paint. No network, no layout reads. */
+    (function () {
+      try {
+        var raw = localStorage.getItem('aqs.settings');
+        var data = raw ? JSON.parse(raw).data : null;
+        var theme = (data && data.theme) || 'system';
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved = theme === 'system' ? (dark ? 'dark' : 'light') : theme;
+        resolved = resolved === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.style.colorScheme = resolved;
+        if (data && data.digitSize) document.documentElement.dataset.digitSize = data.digitSize;
+        var motion = (data && data.reduceMotion) || 'system';
+        var reduced =
+          motion === 'on' ||
+          motion === 'reduced' ||
+          (motion === 'system' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (reduced) document.documentElement.dataset.motion = 'reduced';
+      } catch (error) {
+        document.documentElement.dataset.theme =
+          window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main id="app" class="app" data-screen="booting">
+    <section id="screen-home" class="screen screen--home" hidden>
+      <div id="home-mount"></div>
+    </section>
+
+    <section id="screen-game" class="screen screen--game" hidden>
+      <header class="game-top">
+        <h1 id="game-brand" class="game-top__brand"></h1>
+        <button id="game-difficulty" class="game-top__difficulty" type="button" aria-haspopup="dialog">
+          <span id="game-difficulty-text"></span>
+          <svg class="icon game-top__chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+        <div id="game-timer-wrap" class="game-top__timer">
+          <span id="game-time-label" class="sr-only"></span>
+          <span id="game-timer" class="game-top__timer-value" aria-hidden="false">00:00</span>
+        </div>
+        <button id="game-pause" class="icon-button game-top__pause" type="button"></button>
+      </header>
+
+      <div id="board-mount" class="board-mount"></div>
+
+      <div class="game__air" aria-hidden="true"></div>
+
+      <p id="game-status" class="game-status" role="status" aria-live="off"></p>
+
+      <div id="game-error" class="game-error" role="alert" hidden>
+        <span id="game-error-text" class="game-error__text"></span>
+        <button id="game-error-retry" class="btn btn--secondary game-error__retry" type="button"></button>
+      </div>
+
+      <div id="game-dock" class="game__dock">
+        <div id="toolbar-mount" class="toolbar-mount"></div>
+        <div id="hint-mount" class="hint-mount" hidden></div>
+        <div id="keypad-mount" class="keypad-mount"></div>
+        <div id="result-mount" class="result-mount" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="boot-fallback" class="boot-fallback" hidden>
+    <div class="boot-fallback__inner">
+      <p class="eyebrow" id="boot-fallback-brand">A QUIET SUDOKU</p>
+      <h1 class="boot-fallback__title" id="boot-fallback-tagline">take your time.</h1>
+      <p id="boot-fallback-text" class="boot-fallback__text"></p>
+      <button id="boot-fallback-reload" class="btn btn--secondary" type="button">Reload</button>
+    </div>
+  </div>
+
+  <dialog id="dialog-pause" class="dialog dialog--pause" aria-modal="true"></dialog>
+
+  <dialog id="dialog-sheet" class="dialog dialog--sheet" aria-modal="true">
+    <div class="sheet"></div>
+  </dialog>
+
+  <div id="live-polite" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="live-assertive" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">
+      <p class="eyebrow">A QUIET SUDOKU</p>
+      <h1>take your time.</h1>
+      <p>This game needs JavaScript. Everything is stored locally; nothing is sent anywhere.</p>
+    </div>
+  </noscript>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
