@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-ds-theme="sudoku-light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1C1B18" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A quiet sudoku. Take your time.">
   <meta name="app-env" content="production">
-  <meta name="app-build" content="a6b4df6f3b">
+  <meta name="app-build" content="81eaa65a07">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Quiet Sudoku">
@@ -26,6 +26,10 @@
   <link rel="stylesheet" href="./src/styles/dialogs.css">
   <link rel="stylesheet" href="./src/styles/micrographics.css">
   <link rel="stylesheet" href="./src/styles/motion.css">
+  <link rel="stylesheet" href="./src/styles/compat.css">
+  <link rel="stylesheet" href="./src/styles/vendor/quiet-grid/theme-sudoku-light.css">
+  <link rel="stylesheet" href="./src/styles/vendor/quiet-grid/theme-sudoku-dark.css">
+  <link rel="stylesheet" href="./src/styles/vendor/quiet-grid/quiet-grid.css">
 
   <script>
     /* Resolve the stored theme before first paint. No network, no layout reads. */
@@ -53,6 +57,26 @@
       }
     })();
   </script>
+
+  <script>
+    /* Keep Quiet Grid's data-ds-theme in step with Sudoku's data-theme.
+       The app resolves and updates data-theme normally; this bridge mirrors it so
+       the legacy palette and the DS palette can never disagree. */
+    (function () {
+      var html = document.documentElement;
+
+      function syncDsTheme() {
+        html.dataset.dsTheme =
+          html.dataset.theme === 'dark' ? 'sudoku-dark' : 'sudoku-light';
+      }
+
+      syncDsTheme();
+      new MutationObserver(syncDsTheme).observe(html, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+    })();
+  </script>
 </head>
 <body>
   <main id="app" class="app" data-screen="booting">
@@ -71,7 +95,7 @@
           <span id="game-time-label" class="sr-only"></span>
           <span id="game-timer" class="game-top__timer-value" aria-hidden="false">00:00</span>
         </div>
-        <button id="game-pause" class="icon-button game-top__pause" type="button"></button>
+        <button id="game-pause" class="icon-button game-top__pause ds-icon-button" type="button"></button>
       </header>
 
       <div id="board-mount" class="board-mount"></div>

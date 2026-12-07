@@ -1,0 +1,64 @@
+/* Quiet Grid pilot compatibility layer.
+   Legacy Sudoku custom properties resolve to Quiet Grid tokens. Additive only:
+   every value below is var(--ds-*); no palette or geometry is redefined here.
+
+   Load order in index.html is compat.css -> theme-sudoku-*.css -> quiet-grid.css.
+   The theme supplies --ds-* on <html>; this file only aliases the old names. */
+
+:root {
+  --paper: var(--ds-bg-canvas);
+  --surface: var(--ds-bg-surface);
+  --surface-2: var(--ds-bg-sunken);
+  --ink: var(--ds-text-primary);
+  --ink-2: var(--ds-text-secondary);
+  --muted: var(--ds-text-muted);
+  --line: var(--ds-border-line);
+  --line-strong: var(--ds-border-strong);
+  --accent: var(--ds-accent-primary);
+  --accent-soft: var(--ds-accent-soft);
+  --success: var(--ds-state-success);
+  --warning: var(--ds-state-warning);
+  --error: var(--ds-state-error);
+  --error-soft: var(--ds-state-error-soft);
+  --focus: var(--ds-focus-ring);
+  --digit-entered: var(--ds-cell-entered);
+  --scrim: var(--ds-overlay-scrim);
+
+  --font-ui: var(--ds-font-family-ui);
+  --font-mono: var(--ds-font-family-mono);
+
+  --space-1: var(--ds-space-1);
+  --space-2: var(--ds-space-2);
+  --space-3: var(--ds-space-3);
+  --space-4: var(--ds-space-4);
+  --space-5: var(--ds-space-5);
+  --space-6: var(--ds-space-6);
+  --space-7: var(--ds-space-7);
+  --space-8: var(--ds-space-8);
+
+  --page-pad: var(--ds-layout-page-pad);
+  --top-h: var(--ds-layout-topbar);
+  --status-h: var(--ds-layout-status);
+  --tool-size: var(--ds-layout-tool);
+  --key-w: var(--ds-layout-key-w);
+  --key-h: var(--ds-layout-key-h);
+  --key-gap: var(--ds-layout-key-gap);
+  --board-max: var(--ds-layout-board-max);
+  --dialog-max: var(--ds-layout-dialog-max);
+
+  --stroke-hair: var(--ds-stroke-hair);
+  --stroke-strong: var(--ds-stroke-strong);
+  --radius: var(--ds-radius-none);
+
+  --dur-fast: var(--ds-motion-duration-fast);
+  --dur-base: var(--ds-motion-duration-base);
+  --dur-enter: var(--ds-motion-duration-enter);
+  --dur-win: var(--ds-motion-duration-slow);
+  --motion-fast: var(--ds-motion-duration-fast);
+  --motion-base: var(--ds-motion-duration-base);
+  --motion-slow: var(--ds-motion-duration-slow);
+  --motion-close: var(--ds-motion-duration-fast);
+  --motion-digit: var(--ds-motion-duration-base);
+  --ease-out: var(--ds-motion-ease-out);
+  --ease-standard: var(--ds-motion-ease-out);
+}

@@ -76,7 +76,7 @@ export function createHomeView({ mount, onContinue, onDifficulty, onStats, onSet
   const statsButton = createElement('button', {
     type: 'button',
     id: 'home-stats',
-    class: 'home__link',
+    class: 'home__link ds-button ds-button--ghost',
     text: t('home.statistics'),
   });
   statsButton.addEventListener('click', () => onStats?.());
@@ -84,7 +84,7 @@ export function createHomeView({ mount, onContinue, onDifficulty, onStats, onSet
   const settingsButton = createElement('button', {
     type: 'button',
     id: 'home-settings',
-    class: 'home__link',
+    class: 'home__link ds-button ds-button--ghost',
     text: t('home.settings'),
   });
   settingsButton.addEventListener('click', () => onSettings?.());

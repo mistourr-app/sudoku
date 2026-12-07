@@ -157,11 +157,19 @@ export function createResultView({ mount, onNewPuzzle, onMenu }) {
 
   const newButton = createElement(
     'button',
-    { type: 'button', class: 'btn btn--primary result__action', text: t('result.newPuzzle') },
+    {
+      type: 'button',
+      class: 'btn btn--primary result__action ds-button ds-button--primary',
+      text: t('result.newPuzzle'),
+    },
   );
   const menuButton = createElement(
     'button',
-    { type: 'button', class: 'btn btn--secondary result__action', text: t('result.menu') },
+    {
+      type: 'button',
+      class: 'btn btn--secondary result__action ds-button ds-button--secondary',
+      text: t('result.menu'),
+    },
   );
   newButton.addEventListener('click', () => onNewPuzzle?.());
   menuButton.addEventListener('click', () => onMenu?.());
