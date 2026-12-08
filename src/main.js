@@ -34,24 +34,29 @@ function showBootError(error) {
 bootReload?.addEventListener('click', () => location.reload());
 
 function createUpdateToast() {
+  const region = document.createElement('div');
+  region.className = 'ds-toast-region';
+  region.setAttribute('aria-live', 'polite');
   const toast = document.createElement('div');
-  toast.className = 'update-toast';
+  toast.className = 'ds-toast';
   toast.hidden = true;
   toast.setAttribute('role', 'status');
-  toast.setAttribute('aria-live', 'polite');
-  toast.innerHTML = '';
   const text = document.createElement('span');
-  text.className = 'update-toast__text';
+  text.className = 'ds-toast__text';
+  const actions = document.createElement('span');
+  actions.className = 'ds-toast__actions';
   const reload = document.createElement('button');
   reload.type = 'button';
-  reload.className = 'btn btn--secondary';
+  reload.className = 'ds-toast__action';
   reload.textContent = t('update.reload');
   const later = document.createElement('button');
   later.type = 'button';
-  later.className = 'btn btn--ghost';
+  later.className = 'ds-toast__action';
   later.textContent = t('update.later');
-  toast.append(text, reload, later);
-  document.body.append(toast);
+  actions.append(reload, later);
+  toast.append(text, actions);
+  region.append(toast);
+  document.body.append(region);
   return { toast, text, reload, later };
 }
 

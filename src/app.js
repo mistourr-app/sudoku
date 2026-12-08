@@ -42,8 +42,9 @@ import {
   isScreenSwapping,
   swapScreens,
 } from './ui/motion.js';
-import { createSound } from './audio/sound.js';
-import { createAmbient } from './audio/ambient.js';
+import { createFeedback } from './styles/vendor/quiet-grid/quiet-grid-feedback.js';
+import { FEEDBACK_KIT } from './audio/feedback-kit.js';
+import { createSudokuTrackLoader } from './audio/track-loader.js';
 import { MOBY_TRACK_URL, MOBY_TRACK_ALTERNATES, MOBY_CACHE_NAME } from './audio/music.js';
 import { createGeneratorClient, CancelledError } from './worker/client.js';
 
@@ -286,7 +287,6 @@ export async function createApp({
     toolbarMount: document.getElementById('toolbar-mount'),
     keypadMount: document.getElementById('keypad-mount'),
     hintMount: document.getElementById('hint-mount'),
-    resultMount: document.getElementById('result-mount'),
     status: document.getElementById('game-status'),
     timer: document.getElementById('game-timer'),
     timerWrap: document.getElementById('game-timer-wrap'),
@@ -300,6 +300,7 @@ export async function createApp({
     retry: document.getElementById('game-error-retry'),
     pauseDialog: document.getElementById('dialog-pause'),
     sheetDialog: document.getElementById('dialog-sheet'),
+    resultDialog: document.getElementById('dialog-result'),
     livePolite: document.getElementById('live-polite'),
     liveAssertive: document.getElementById('live-assertive'),
   };
@@ -336,9 +337,10 @@ export async function createApp({
   let pauseReason = preview ? 'restored' : 'manual';
   let dismissedHint = null;
   let completionInfo = null;
+  let completionCueGameId = null;
   let hasRendered = false;
   let lastRenderedRoute = null;
-  let dockVisible = { keypad: false, hint: false, result: false };
+  let dockVisible = { keypad: false, hint: false };
   let lastConflictSignature = '';
   let lastAttemptDifficulty = initialSettings.lastDifficulty || 'easy';
   let newGameTarget = 'easy';
@@ -540,142 +542,172 @@ export async function createApp({
   const currentState = store.getState();
 
   /* ---------------------------------------------------------------- audio --- */
-  const sound = createSound({
-    enabled: !preview && initialSettings.sound !== false,
-    volume: 0.9,
+  let trackRuntimeStatus = null;
+  let trackHandle = null;
+  const trackLoader = createSudokuTrackLoader({
+    onStatus: (status) => {
+      trackRuntimeStatus = status;
+    },
   });
-  const ambient = createAmbient({
-    enabled: false,
-    volume: 0.18,
-    trackUrl: MOBY_TRACK_URL,
-    trackAlternates: MOBY_TRACK_ALTERNATES,
-    trackCacheName: MOBY_CACHE_NAME,
+
+  const feedback = createFeedback({
+    cueKit: FEEDBACK_KIT,
+    track: {
+      enabled: !preview,
+      url: MOBY_TRACK_URL,
+      alternates: MOBY_TRACK_ALTERNATES,
+      cacheName: MOBY_CACHE_NAME,
+      loop: true,
+      gain: 0.53,
+      fadeIn: 1.8,
+      fadeOut: 1.5,
+      fallbackAfterMs: 4000,
+      loader: async (input) => {
+        const handle = await trackLoader(input);
+        trackHandle = handle;
+        return handle;
+      },
+    },
+    storage: {
+      load() {
+        return store.getState().settings || initialSettings;
+      },
+      save(next) {
+        // The app store remains the single settings envelope. Only fields that
+        // actually differ are dispatched, so feedback's own persist cannot
+        // cause a render loop.
+        const current = store.getState().settings || {};
+        const patch = {};
+        for (const key of ['sound', 'music', 'haptics', 'volume']) {
+          if (next[key] !== undefined && current[key] !== next[key]) patch[key] = next[key];
+        }
+        for (const [key, value] of Object.entries(patch)) {
+          store.dispatch(A.setSetting(key, value));
+        }
+      },
+    },
+    sound: !preview && initialSettings.sound !== false,
+    music: !preview && initialSettings.music !== false,
+    haptics: initialSettings.haptics !== false,
+    volume: initialSettings.volume ?? 100,
+    onStatus: (state) => {
+      if (new URLSearchParams(location.search).has('debug')) {
+        window.__aqsAudioState = state;
+      }
+    },
   });
-  let soundUnlocked = false;
-  let soundUnlockPromise = null;
-  let ambientUnlocked = false;
-  let ambientUnlockPromise = null;
-  let ambientActive = false;
-  let completionSoundGameId = null;
+
+  let unlockPromise = null;
+  let ambientRequested = false;
 
   function soundEnabledIn(state = store.getState()) {
     return state?.settings?.sound !== false;
   }
 
-  function ambientWanted(state = store.getState()) {
-    return soundEnabledIn(state) && state?.settings?.ambient === true;
+  function musicWanted(state = store.getState()) {
+    return soundEnabledIn(state) && state?.settings?.music === true;
   }
 
   function ambientShouldPlay(state = store.getState()) {
+    // Visibility is Quiet Grid's job: it fades and suspends on hidden, then
+    // restores the same intent on visible. Keeping the route/phase intent here
+    // means a hidden tab never clears Ambient for the next visible minute.
     return (
       !preview &&
-      ambientWanted(state) &&
+      musicWanted(state) &&
       route === 'game' &&
-      state?.game?.phase === 'playing' &&
-      document.visibilityState !== 'hidden'
+      state?.game?.phase === 'playing'
     );
   }
 
   function syncAmbient(state = store.getState()) {
     if (preview) return;
-    if (!ambientUnlocked) {
-      if (ambientActive) {
-        ambient.setEnabled(false);
-        ambientActive = false;
-      }
-      return;
-    }
-    if (ambientShouldPlay(state)) {
-      if (!ambientActive) {
-        ambient.setEnabled(true);
-        ambientActive = true;
-      }
-    } else if (ambientActive) {
-      ambient.setEnabled(false);
-      ambientActive = false;
-    }
-  }
-
-  function unlockSound({ force = false } = {}) {
-    if (preview || !soundEnabledIn()) return Promise.resolve(false);
-    if (soundUnlocked && !force) return Promise.resolve(true);
-    if (soundUnlockPromise) return soundUnlockPromise;
-    soundUnlockPromise = sound
-      .unlock()
-      .then((ok) => {
-        soundUnlocked = Boolean(ok);
-        return soundUnlocked;
-      })
-      .catch(() => false)
-      .finally(() => {
-        soundUnlockPromise = null;
-      });
-    return soundUnlockPromise;
-  }
-
-  function unlockAmbient({ force = false } = {}) {
-    if (preview || !ambientWanted()) return Promise.resolve(false);
-    if (ambientUnlocked && !force) return Promise.resolve(true);
-    if (ambientUnlockPromise) return ambientUnlockPromise;
-    ambientUnlockPromise = ambient
-      .unlock()
-      .then((ok) => {
-        ambientUnlocked = Boolean(ok);
-        if (ambientUnlocked) syncAmbient();
-        return ambientUnlocked;
-      })
-      .catch(() => false)
-      .finally(() => {
-        ambientUnlockPromise = null;
-      });
-    return ambientUnlockPromise;
+    const wanted = ambientShouldPlay(state);
+    if (wanted === ambientRequested) return;
+    ambientRequested = wanted;
+    feedback.setAmbient(wanted);
   }
 
   function unlockAudio() {
-    if (preview) return;
-    if (soundEnabledIn()) unlockSound();
-    if (ambientWanted()) unlockAmbient();
+    if (preview || !soundEnabledIn()) return Promise.resolve(false);
+    if (!unlockPromise) {
+      unlockPromise = feedback
+        .unlock()
+        .then((ok) => {
+          if (!ok) unlockPromise = null;
+          return ok;
+        })
+        .catch(() => {
+          unlockPromise = null;
+          return false;
+        });
+    }
+    return unlockPromise;
   }
 
-  function playSound(name) {
-    if (preview || !soundEnabledIn()) return;
-    if (ambientWanted() && !ambientUnlocked) unlockAmbient();
-    if (soundUnlocked) {
-      sound.play(name);
-      return;
+  /**
+   * Play one game cue. Haptics are deliberately independent of sound and
+   * volume: a silent phone with haptics on still feels the move. The retry
+   * covers the very first digit typed in the same gesture that unlocked audio.
+   */
+  function play(cue) {
+    if (preview || !cue) return false;
+    const played = feedback.play(cue);
+    if (!played) {
+      const audio = feedback.getState();
+      const needsResume =
+        soundEnabledIn() &&
+        audio.supported &&
+        (!audio.unlocked || audio.contextState !== 'running');
+      if (needsResume) {
+        // A context suspended after a tab switch is resumed from this gesture;
+        // a still-pending first unlock keeps its existing promise.
+        if (audio.unlocked) unlockPromise = null;
+        unlockAudio().then((ok) => {
+          if (ok && !preview) feedback.play(cue);
+        });
+      }
     }
-    unlockSound().then((ok) => {
-      if (ok) sound.play(name);
-    });
+    feedback.vibrate(cue);
+    return played;
   }
 
   function applyAudioSettings(settings) {
-    const soundOn = settings?.sound !== false;
-    sound.setEnabled(soundOn);
-    if (!soundOn) {
-      ambient.setEnabled(false);
-      ambientActive = false;
-    } else {
-      unlockSound();
-      if (settings?.ambient === true) unlockAmbient();
+    if (preview) return;
+    const current = feedback.getSettings();
+    const sound = settings?.sound !== false;
+    const music = settings?.music === true;
+    const haptics = settings?.haptics !== false;
+    if (current.sound !== sound || current.music !== music || current.haptics !== haptics) {
+      feedback.setEnabled({ sound, music, haptics });
     }
-    syncAmbient();
+    const volume = Math.max(
+      0,
+      Math.min(100, Math.round(Number(settings?.volume ?? 100) || 0)),
+    );
+    if (current.volume !== volume) feedback.setVolume(volume);
   }
 
   function onFirstAudioGesture() {
-    unlockAudio();
+    if (soundEnabledIn()) unlockAudio();
   }
 
   window.addEventListener('pointerdown', onFirstAudioGesture, { capture: true, once: true });
   window.addEventListener('keydown', onFirstAudioGesture, { capture: true, once: true });
 
+  applyAudioSettings(store.getState().settings || initialSettings);
+
   if (new URLSearchParams(location.search).has('debug')) {
     window.__aqsAudio = {
-      ambient,
-      sound,
-      getMode: () => ambient.getMode(),
-      getStatus: () => ambient.getStatus(),
-      retryTrack: () => ambient.retryTrack(),
+      feedback,
+      getState: () => feedback.getState(),
+      getMode: () => trackRuntimeStatus?.status || feedback.getState().track.status,
+      getStatus: () => ({
+        ...feedback.getState(),
+        runtime: trackRuntimeStatus,
+        handle: trackHandle?.getStatus?.() || null,
+      }),
+      clearTrackCache: () => trackHandle?.clearCache?.() ?? false,
     };
   }
 
@@ -728,7 +760,7 @@ export async function createApp({
     onDismiss: handleDismissHint,
   });
   const resultView = createResultView({
-    mount: els.resultMount,
+    dialog: els.resultDialog,
     onNewPuzzle: handleResultNew,
     onMenu: handleResultMenu,
   });
@@ -758,15 +790,17 @@ export async function createApp({
     onSettings: () => {
       openSettingsSheet();
     },
+    onStats: () => openStatsSheet(),
+    onHowToPlay: () => openHowToPlaySheet(),
   });
 
   if (els.pauseButton && !els.pauseButton.firstChild) {
-    els.pauseButton.append(createIcon('pause', { size: 20 }));
+    els.pauseButton.append(createIcon('pause', { size: 20, className: 'ds-icon' }));
     els.pauseButton.setAttribute('aria-label', t('game.pauseAria'));
   }
   els.pauseButton?.addEventListener('click', () => handlePauseButton());
   els.difficulty?.addEventListener('click', () => openNewGameSheet());
-  if (els.brand) els.brand.textContent = BRAND.wordmark;
+  if (els.brand) els.brand.textContent = BRAND.shortName;
   if (els.difficultyText) els.difficultyText.textContent = t('difficulties.easy');
   if (els.timerLabel) els.timerLabel.textContent = t('game.time');
   if (els.retry) {
@@ -909,7 +943,7 @@ export async function createApp({
     const game = state?.game;
     const timerEnabled = state?.settings?.timer !== false;
     if (!els.timer) return;
-    els.timerWrap?.classList.toggle('is-off', !timerEnabled || !game);
+    if (els.timerWrap) els.timerWrap.style.visibility = !timerEnabled || !game ? 'hidden' : '';
     if (!timerEnabled || !game) {
       els.timer.textContent = timerEnabled ? '00:00' : '';
       els.timer.setAttribute('aria-hidden', timerEnabled ? 'false' : 'true');
@@ -942,18 +976,15 @@ export async function createApp({
     const nextVisible = {
       keypad: !hintVisible && !completed,
       hint: hintVisible,
-      result: Boolean(completed),
     };
     if (els.keypadMount) els.keypadMount.hidden = !nextVisible.keypad;
     if (els.hintMount) els.hintMount.hidden = !nextVisible.hint;
     if (els.toolbarMount) els.toolbarMount.hidden = completed;
-    if (els.resultMount) els.resultMount.hidden = !nextVisible.result;
     if (els.status) els.status.hidden = completed && !uiPending;
     if (els.difficulty) els.difficulty.hidden = completed;
     if (nextVisible.keypad && !dockVisible.keypad) enterPanel(els.keypadMount, 140);
     if (nextVisible.hint && !dockVisible.hint) enterPanel(els.hintMount, 160);
-    if (nextVisible.result && !dockVisible.result) enterPanel(els.resultMount, 200);
-    dockVisible = nextVisible;
+    dockVisible = { keypad: nextVisible.keypad, hint: nextVisible.hint };
   }
 
   function updateError(state) {
@@ -1053,12 +1084,18 @@ export async function createApp({
       stats: next.stats,
       completion: completionInfo,
       pending: Boolean(uiPending),
+      visible: route === 'game',
     });
     updateHintAndDock(next, view);
     updateError(next);
     syncAmbient(next);
 
-    if (sheetName === 'settings') settingsView.update(next, { storageAvailable });
+    if (sheetName === 'settings') {
+      settingsView.update(next, {
+        storageAvailable,
+        haptics: feedback.getState().haptics,
+      });
+    }
     if (sheetName === 'stats') statsView.update(next, { stats: next.stats });
 
     syncPauseDialog(next);
@@ -1113,7 +1150,7 @@ export async function createApp({
   function sheetCloseButton(labelKey) {
     const button = createElement('button', {
       type: 'button',
-      class: 'btn btn--secondary',
+      class: 'ds-button ds-button--secondary ds-button--block',
       text: t(labelKey),
     });
     button.addEventListener('click', () => closeSheet());
@@ -1123,7 +1160,10 @@ export async function createApp({
   function openSettingsSheet() {
     if (route === 'game' && store.getState().game?.phase === 'playing') requestPause('manual');
     sheetName = 'settings';
-    settingsView.update(store.getState(), { storageAvailable });
+    settingsView.update(store.getState(), {
+      storageAvailable,
+      haptics: feedback.getState().haptics,
+    });
     sheet.open({
       name: 'settings',
       title: t('settings.title'),
@@ -1145,6 +1185,22 @@ export async function createApp({
     });
   }
 
+  function openHowToPlaySheet() {
+    const content = createElement('div', { class: 'settings__group' }, [
+      createElement('p', { class: 'ds-dialog__text settings__note', text: t('howToPlay.body') }),
+      createElement('p', { class: 'ds-dialog__text settings__note', text: t('howToPlay.notes') }),
+      createElement('p', { class: 'ds-dialog__text settings__note', text: t('howToPlay.keys') }),
+    ]);
+    sheetName = 'how-to-play';
+    sheet.open({
+      name: 'how-to-play',
+      title: t('howToPlay.title'),
+      content,
+      footer: sheetCloseButton('dialogs.close'),
+      onClose: handleSheetClosed,
+    });
+  }
+
   function handleSheetClosed() {
     sheetName = null;
     if (!preview) {
@@ -1160,15 +1216,15 @@ export async function createApp({
       'button',
       {
         type: 'button',
-        class: 'sheet-difficulty',
+        class: 'ds-setting',
         'data-difficulty': difficulty,
       },
       [
         createElement('span', {
-          class: 'sheet-difficulty__label',
+          class: 'ds-setting__label',
           text: t(`difficulties.${difficulty}`),
         }),
-        createIcon('arrowRight', { size: 18, className: 'icon' }),
+        createIcon('arrowRight', { size: 18, className: 'ds-icon' }),
       ],
     );
     button.addEventListener('click', () => onChoose(difficulty));
@@ -1178,14 +1234,14 @@ export async function createApp({
   function openNewGameSheet() {
     if (route === 'game' && store.getState().game?.phase === 'playing') requestPause('manual');
     newGameTarget = store.getState().game?.puzzle?.difficulty || 'easy';
-    const content = createElement('div', { class: 'sheet-stack' }, [
+    const content = createElement('div', { class: 'settings__group' }, [
       createElement('p', {
-        class: 'sheet__note',
+        class: 'ds-dialog__text',
         text: currentGameHasProgress() ? t('newGame.body') : t('newGame.chooseTitle'),
       }),
       createElement(
         'div',
-        { class: 'sheet-difficulties' },
+        { class: 'ds-settings' },
         ['easy', 'medium', 'hard', 'expert'].map((difficulty) =>
           difficultyRow(difficulty, (chosen) => {
             newGameTarget = chosen;
@@ -1197,7 +1253,7 @@ export async function createApp({
     ]);
     const keep = createElement('button', {
       type: 'button',
-      class: 'btn btn--ghost',
+      class: 'ds-button ds-button--ghost ds-button--block',
       text: t('newGame.keepPlaying'),
     });
     keep.addEventListener('click', () => closeSheet());
@@ -1215,7 +1271,7 @@ export async function createApp({
     newGameTarget = difficulty;
     const start = createElement('button', {
       type: 'button',
-      class: 'btn btn--primary',
+      class: 'ds-button ds-button--primary',
       text: t('newGame.start'),
     });
     start.addEventListener('click', () => {
@@ -1224,14 +1280,14 @@ export async function createApp({
     });
     const keep = createElement('button', {
       type: 'button',
-      class: 'btn btn--ghost',
+      class: 'ds-button ds-button--ghost',
       text: t('newGame.keepPlaying'),
     });
     keep.addEventListener('click', () => closeSheet());
-    const content = createElement('div', { class: 'sheet-stack' }, [
-      createElement('p', { class: 'sheet__note', text: t('newGame.body') }),
+    const content = createElement('div', { class: 'settings__group' }, [
+      createElement('p', { class: 'ds-dialog__text', text: t('newGame.body') }),
       createElement('p', {
-        class: 'sheet__choice',
+        class: 'ds-dialog__text',
         text: t(`difficulties.${difficulty}`),
       }),
     ]);
@@ -1240,7 +1296,7 @@ export async function createApp({
       name: 'confirm-new',
       title: t('newGame.title'),
       content,
-      footer: createElement('div', { class: 'sheet__actions' }, [start, keep]),
+      footer: createElement('div', { class: 'ds-dialog__actions' }, [start, keep]),
       onClose: handleSheetClosed,
     });
   }
@@ -1248,12 +1304,12 @@ export async function createApp({
   function openResetConfirm() {
     const confirm = createElement('button', {
       type: 'button',
-      class: 'btn btn--primary',
+      class: 'ds-button ds-button--primary',
       text: t('reset.confirm'),
     });
     const keep = createElement('button', {
       type: 'button',
-      class: 'btn btn--ghost',
+      class: 'ds-button ds-button--ghost',
       text: t('reset.keep'),
     });
     confirm.addEventListener('click', () => {
@@ -1271,10 +1327,10 @@ export async function createApp({
     sheet.open({
       name: 'reset',
       title: t('reset.title'),
-      content: createElement('div', { class: 'sheet-stack' }, [
-        createElement('p', { class: 'sheet__note', text: t('reset.body') }),
+      content: createElement('div', { class: 'settings__group' }, [
+        createElement('p', { class: 'ds-dialog__text', text: t('reset.body') }),
       ]),
-      footer: createElement('div', { class: 'sheet__actions' }, [confirm, keep]),
+      footer: createElement('div', { class: 'ds-dialog__actions' }, [confirm, keep]),
       onClose: handleSheetClosed,
     });
   }
@@ -1282,12 +1338,12 @@ export async function createApp({
   function openResetStatsConfirm() {
     const confirm = createElement('button', {
       type: 'button',
-      class: 'btn btn--primary',
+      class: 'ds-button ds-button--danger',
       text: t('settings.resetStatsConfirm'),
     });
     const keep = createElement('button', {
       type: 'button',
-      class: 'btn btn--ghost',
+      class: 'ds-button ds-button--ghost',
       text: t('settings.cancel'),
     });
     confirm.addEventListener('click', () => {
@@ -1301,10 +1357,10 @@ export async function createApp({
     sheet.open({
       name: 'reset-stats',
       title: t('settings.resetStatsTitle'),
-      content: createElement('div', { class: 'sheet-stack' }, [
-        createElement('p', { class: 'sheet__note', text: t('settings.resetStatsBody') }),
+      content: createElement('div', { class: 'settings__group' }, [
+        createElement('p', { class: 'ds-dialog__text', text: t('settings.resetStatsBody') }),
       ]),
-      footer: createElement('div', { class: 'sheet__actions' }, [confirm, keep]),
+      footer: createElement('div', { class: 'ds-dialog__actions' }, [confirm, keep]),
       onClose: handleSheetClosed,
     });
   }
@@ -1335,10 +1391,7 @@ export async function createApp({
     const wasPaused = state.game.phase === 'paused';
     if (wasPaused) {
       store.dispatch(A.resume(Date.now()));
-      unlockSound({ force: true }).then((ok) => {
-        if (ok) sound.play('resume');
-      });
-      if (ambientWanted()) unlockAmbient({ force: true });
+      play('resume');
     }
     render(store.getState(), store.getState());
     if (isPhoneLandscape()) requestPause('auto');
@@ -1351,10 +1404,7 @@ export async function createApp({
     if (wasPaused) {
       store.dispatch(A.resume(Date.now()));
       announcer.polite(t('announce.resumed'));
-      unlockSound({ force: true }).then((ok) => {
-        if (ok) sound.play('resume');
-      });
-      if (ambientWanted()) unlockAmbient({ force: true });
+      play('resume');
     }
     pauseReason = 'manual';
     pauseView.close();
@@ -1391,7 +1441,7 @@ export async function createApp({
     const state = store.getState();
     if (state.game?.phase !== 'playing' || uiPending) return;
     requestPause('manual');
-    playSound('pause');
+    play('pause');
   }
 
   function handleToggleNotes() {
@@ -1442,11 +1492,11 @@ export async function createApp({
     }
     if (afterGame.phase !== 'completed') {
       if (afterValue !== beforeValue && afterValue) {
-        playSound(newConflict ? 'conflict' : 'digit');
+        play(newConflict ? 'conflict' : 'digit');
       } else if (afterValue !== beforeValue) {
-        playSound('erase');
+        play('erase');
       } else if (afterNotes !== beforeNotes) {
-        playSound('note');
+        play('note');
       }
     }
     if (options.pointer) {
@@ -1474,7 +1524,7 @@ export async function createApp({
     const afterNotes = Number(after?.board?.notes?.[game.selection]) || 0;
     if (beforeValue !== afterValue || beforeNotes !== afterNotes) {
       announcer.polite(t('announce.erased'));
-      playSound('erase');
+      play('erase');
     }
   }
 
@@ -1486,7 +1536,7 @@ export async function createApp({
       return;
     }
     store.dispatch(A.undo());
-    playSound('undo');
+    play('undo');
     announcer.polite(t('announce.undone'));
     requestAnimationFrame(() => focusBoard());
   }
@@ -1499,7 +1549,7 @@ export async function createApp({
       return;
     }
     store.dispatch(A.redo());
-    playSound('redo');
+    play('redo');
     announcer.polite(t('announce.redone'));
     requestAnimationFrame(() => focusBoard());
   }
@@ -1515,7 +1565,7 @@ export async function createApp({
     const after = store.getState();
     if (after.hint) {
       dismissedHint = null;
-      playSound('hint');
+      play('hint');
       const copy = hintCopy(after.hint.sayKey, after.hint.params || {});
       announcer.polite(t('announce.hintShown', { title: copy.title, text: copy.text }));
     } else {
@@ -1530,7 +1580,7 @@ export async function createApp({
     store.dispatch(A.applyHint());
     const after = store.getState();
     if (after.game?.phase !== 'completed' && (after.game?.history?.length || 0) > beforeHistory) {
-      playSound('digit');
+      play('digit');
     }
     dismissedHint = null;
     announcer.polite(t('announce.hintApplied'));
@@ -1558,6 +1608,7 @@ export async function createApp({
   function handleSettingChange(key, value) {
     store.dispatch(A.setSetting(key, value));
     applySettings(store.getState().settings || DEFAULT_SETTINGS);
+    if ((key === 'sound' || key === 'music') && value === true) unlockAudio();
     render(store.getState(), store.getState());
   }
 
@@ -1577,8 +1628,8 @@ export async function createApp({
 
   function focusHome() {
     const target =
-      document.querySelector('.home__continue:not([hidden])') ||
-      document.querySelector('.difficulty') ||
+      document.querySelector('.ds-home__continue:not([hidden])') ||
+      document.querySelector('.ds-home__row:not(:disabled)') ||
       document.getElementById('home-settings');
     target?.focus({ preventScroll: true });
   }
@@ -1716,9 +1767,9 @@ export async function createApp({
         isNewBest: clean && (previousBest == null || elapsed < previousBest),
         timerEnabled: next.settings?.timer !== false,
       };
-      if (completionSoundGameId !== nextGame.id) {
-        completionSoundGameId = nextGame.id;
-        playSound('completion');
+      if (completionCueGameId !== nextGame.id) {
+        completionCueGameId = nextGame.id;
+        play('completion');
       }
       gameAutosave?.cancel();
       if (!preview) {
@@ -1776,7 +1827,6 @@ export async function createApp({
         requestPause('auto');
       }
       flushAll();
-      syncAmbient();
     }
   }
 
@@ -1785,7 +1835,6 @@ export async function createApp({
       requestPause('auto');
     }
     flushAll();
-    syncAmbient();
   }
 
   function onBlur() {
@@ -1794,7 +1843,6 @@ export async function createApp({
     if (route === 'game' && store.getState().game?.phase === 'playing') {
       requestPause('auto');
     }
-    syncAmbient();
   }
 
   function onResize() {
@@ -1917,9 +1965,9 @@ export async function createApp({
       const rows = [...document.querySelectorAll('.keypad__row')].map(
         (row) => row.querySelectorAll('.key').length,
       );
-      const cell = document.querySelector('.cell:not([hidden])');
+      const cell = document.querySelector('.ds-cell:not([hidden])');
       const cellStyle = cell ? getComputedStyle(cell) : null;
-      const noteStyle = cell ? getComputedStyle(cell.querySelector('.cell__notes')) : null;
+      const noteStyle = cell ? getComputedStyle(cell.querySelector('.ds-cell__notes')) : null;
       const report = {
         screen: root.dataset.screen,
         viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -1929,11 +1977,11 @@ export async function createApp({
         horizontalScroll:
           document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 ||
           document.body.scrollWidth > window.innerWidth + 1,
-        board: rectOf('.board'),
-        cell: rectOf('.cell'),
+        board: rectOf('.ds-board'),
+        cell: rectOf('.ds-cell'),
         keypad: rectOf('.keypad'),
         tools: rectOf('.toolbar'),
-        result: rectOf('.result'),
+        result: rectOf('.ds-result'),
         digitRows: rows,
         digits: sizes(digits),
         toolButtons: sizes(tools),
@@ -1987,9 +2035,10 @@ export async function createApp({
       window.removeEventListener('orientationchange', onResize);
       window.removeEventListener('pointerdown', onFirstAudioGesture, true);
       window.removeEventListener('keydown', onFirstAudioGesture, true);
-      if (window.__aqsAudio?.ambient === ambient) delete window.__aqsAudio;
-      sound.destroy();
-      ambient.destroy();
+      if (window.__aqsAudio?.feedback === feedback) delete window.__aqsAudio;
+      if (window.__aqsAudioState) delete window.__aqsAudioState;
+      feedback.destroy();
+      trackHandle = null;
       darkMedia?.removeEventListener?.('change', syncSystemPreferences);
       motionMedia?.removeEventListener?.('change', syncSystemPreferences);
       announcer.destroy();

@@ -38,7 +38,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   reduceMotion: 'system',
   timer: true,
   sound: true,
-  ambient: true,
+  music: true,
+  haptics: true,
+  volume: 100,
   locale: 'en',
   lastDifficulty: 'easy',
 });
@@ -508,7 +510,9 @@ export function reducer(state, action) {
         reduceMotion: (v) => v === 'system' || v === 'on' || v === 'off' || v === 'reduced',
         timer: (v) => typeof v === 'boolean',
         sound: (v) => typeof v === 'boolean',
-        ambient: (v) => typeof v === 'boolean',
+        music: (v) => typeof v === 'boolean',
+        haptics: (v) => typeof v === 'boolean',
+        volume: (v) => Number.isInteger(v) && v >= 0 && v <= 100,
         locale: (v) => v === 'en',
         lastDifficulty: (v) => DIFFICULTIES.includes(v),
       };

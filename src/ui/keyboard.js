@@ -37,7 +37,7 @@ export function installKeyboard({
   function boardOwnsFocus() {
     const active = document.activeElement;
     if (!(active instanceof Element)) return true;
-    return Boolean(active.closest('.board')) || active === document.body || active === document.documentElement;
+    return Boolean(active.closest('.ds-board')) || active === document.body || active === document.documentElement;
   }
 
   function firstEmpty(state) {

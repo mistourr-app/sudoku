@@ -22,24 +22,25 @@ export function createBoardView({ mount, t, onSelect }) {
   });
 
   const board = createElement('div', {
-    class: 'board',
+    class: 'ds-board ds-grid--boxed-3',
     role: 'grid',
     'aria-rowcount': '9',
     'aria-colcount': '9',
+    'data-ds-cols': '9',
     'aria-describedby': 'board-help',
     'aria-label': t('game.boardLabel', { difficulty: 'Sudoku' }),
   });
 
   for (let row = 0; row < SIZE; row += 1) {
     const rowEl = createElement('div', {
-      class: 'board__row',
+      class: 'ds-board__row',
       role: 'row',
       'aria-rowindex': String(row + 1),
     });
     for (let col = 0; col < SIZE; col += 1) {
       const index = row * SIZE + col;
       const cell = createElement('div', {
-        class: 'cell',
+        class: 'ds-cell',
         role: 'gridcell',
         tabindex: '-1',
         'data-index': String(index),
@@ -48,12 +49,12 @@ export function createBoardView({ mount, t, onSelect }) {
         'aria-rowindex': String(row + 1),
         'aria-colindex': String(col + 1),
       });
-      const value = createElement('span', { class: 'cell__value', 'aria-hidden': 'true' });
-      const notes = createElement('span', { class: 'cell__notes', 'aria-hidden': 'true' });
+      const value = createElement('span', { class: 'ds-cell__value', 'aria-hidden': 'true' });
+      const notes = createElement('span', { class: 'ds-cell__notes', 'aria-hidden': 'true' });
       for (let digit = 1; digit <= 9; digit += 1) {
         notes.append(
           createElement('span', {
-            class: `cell__note n${digit}`,
+            class: `board-note n${digit}`,
             'data-digit': String(digit),
             text: String(digit),
           }),

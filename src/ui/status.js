@@ -24,6 +24,8 @@ export function createStatusView({ mount, t }) {
 
     mount.textContent = text;
     mount.dataset.tone = tone;
+    mount.classList.toggle('ds-status--danger', tone === 'error');
+    mount.classList.toggle('ds-status--accent', tone === 'accent');
     mount.hidden = false;
   }
 

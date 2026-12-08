@@ -47,7 +47,7 @@ export function createStatsView({ mount }) {
 
   mount.replaceChildren(
     createElement('div', { class: 'stats' }, [
-      createElement('p', { class: 'sheet__note', text: t('settings.dataLine') }),
+      createElement('p', { class: 'ds-dialog__text', text: t('settings.dataLine') }),
       table,
       empty,
       last,

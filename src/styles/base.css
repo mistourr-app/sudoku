@@ -1,4 +1,4 @@
-/* Reset and shared primitives. */
+/* Reset and shared primitives. Quiet Grid owns components and tokens. */
 
 *,
 *::before,
@@ -8,7 +8,7 @@
 
 html {
   height: 100%;
-  background: var(--paper);
+  background: var(--ds-bg-canvas);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -18,11 +18,11 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   min-height: var(--app-height, 100svh);
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: 16px;
-  line-height: 1.5;
+  background: var(--ds-bg-canvas);
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-family-ui);
+  font-size: var(--ds-font-size-lg);
+  line-height: var(--ds-font-line-text);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -84,12 +84,12 @@ svg {
 }
 
 ::selection {
-  background: var(--accent-soft);
-  color: var(--ink);
+  background: var(--ds-accent-soft);
+  color: var(--ds-text-primary);
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: var(--ds-stroke-strong) solid var(--ds-focus-ring);
   outline-offset: 2px;
 }
 
@@ -108,12 +108,12 @@ svg {
 
 .skip-link {
   position: fixed;
-  top: 8px;
-  left: 8px;
-  z-index: 1000;
-  padding: 12px 16px;
-  background: var(--ink);
-  color: var(--paper);
+  top: var(--ds-space-2);
+  left: var(--ds-space-2);
+  z-index: var(--ds-z-toast);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  background: var(--ds-bg-inverse);
+  color: var(--ds-text-inverse);
   transform: translateY(-160%);
 }
 
@@ -123,17 +123,17 @@ svg {
 
 .eyebrow {
   display: block;
-  font-family: var(--font-ui);
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.14em;
+  font-family: var(--ds-font-family-ui);
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: var(--ds-font-line-heading);
+  letter-spacing: var(--ds-font-tracking-wide);
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ds-text-muted);
 }
 
 .mono {
-  font-family: var(--font-mono);
+  font-family: var(--ds-font-family-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -142,107 +142,6 @@ svg {
   flex: 0 0 auto;
   pointer-events: none;
 }
-
-/* Buttons ------------------------------------------------------------------ */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  text-align: center;
-  text-decoration: none;
-  white-space: nowrap;
-  touch-action: manipulation;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-
-.btn--primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-
-.btn--secondary {
-  background: transparent;
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
-
-.btn--ghost {
-  background: transparent;
-  border-color: transparent;
-  color: var(--ink-2);
-}
-
-.btn:disabled {
-  opacity: 0.4;
-}
-
-.btn--block {
-  width: 100%;
-}
-
-.icon-button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--ink);
-  touch-action: manipulation;
-}
-
-.icon-button:disabled {
-  opacity: 0.35;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .btn--primary:hover {
-    background: var(--ink-2);
-    border-color: var(--ink-2);
-  }
-
-  .btn--secondary:hover {
-    background: var(--surface-2);
-  }
-
-  .btn--ghost:hover {
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-
-  .icon-button:hover:not(:disabled) {
-    background: var(--surface-2);
-  }
-}
-
-.btn:active:not(:disabled),
-.icon-button:active:not(:disabled) {
-  background: var(--surface-2);
-}
-
-/* Motion ------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -264,21 +163,10 @@ svg {
   scroll-behavior: auto !important;
 }
 
-@media (prefers-contrast: more) {
-  :root {
-    --line: var(--line-strong);
-  }
-
-  .btn--secondary,
-  .icon-button {
-    border-color: var(--line-strong);
-  }
-}
-
 @media (forced-colors: active) {
-  .cell.is-selected,
-  .cell.is-conflict,
-  .cell:focus-visible {
+  .ds-cell.is-selected,
+  .ds-cell.is-conflict,
+  .ds-cell:focus-visible {
     outline: 2px solid CanvasText;
   }
 }

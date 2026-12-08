@@ -1,8 +1,9 @@
 /* Quiet motion: 120–200 ms, ease-out, no bounce, no layout properties.
-   This file is intentionally last so it can sit on top of component styles. */
+   DS owns dialog/sheet/result/backdrop motion; this file keeps only the
+   game-specific accents and sits before the vendor bundle. */
 
 :root {
-  --press-shift: 1px;
+  --press-shift: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -16,19 +17,29 @@
 }
 
 /* Selection ---------------------------------------------------------------
-   The fill changes instantly. Only the inset frame gets a short accent so the
-   grid itself never moves. */
+   DS draws the inset accent frame. On the 9x9 board it gets the legacy 120ms
+   scale/fade so a moving selection reads as a state change, not a jump.
+   The frame is mirrored here so the current vendor bundle keeps working
+   until the next Quiet Grid sync. */
 
-.cell.is-selected::before {
+.ds-board .ds-cell.is-selected::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-shadow: inset 0 0 0 var(--ds-stroke-strong) var(--ds-cell-border-selected);
+  pointer-events: none;
   transform-origin: center;
-  animation: cell-select-in var(--motion-fast) var(--ease-out);
+  animation: cell-select-in calc(var(--ds-motion-duration-fast) * 1.2)
+    var(--ds-motion-ease-out);
 }
 
 @keyframes cell-select-in {
   from {
-    opacity: 0.55;
-    transform: scale(0.985);
+    opacity: 0.4;
+    transform: scale(0.97);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -37,19 +48,20 @@
 
 /* Entered digits, notes, conflict ----------------------------------------- */
 
-.cell__value.is-entering {
-  animation: digit-in var(--motion-digit) var(--ease-out);
+.ds-cell__value.is-entering {
+  animation: digit-in var(--ds-motion-duration-base) var(--ds-motion-ease-out);
 }
 
-.cell__value.is-leaving {
-  animation: digit-out var(--motion-fast) var(--ease-out) forwards;
+.ds-cell__value.is-leaving {
+  animation: digit-out var(--ds-motion-duration-fast) var(--ds-motion-ease-out) forwards;
 }
 
 @keyframes digit-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.94);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -61,21 +73,22 @@
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+
   to {
     opacity: 0;
     transform: translateY(-2px) scale(0.98);
   }
 }
 
-.cell__note {
+.board-note {
   transition:
-    opacity var(--motion-fast) var(--ease-out),
-    transform var(--motion-fast) var(--ease-out),
-    visibility var(--motion-fast);
+    opacity var(--ds-motion-duration-fast) var(--ds-motion-ease-out),
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-out),
+    visibility var(--ds-motion-duration-fast);
 }
 
-.cell.is-conflict .cell__value::after {
-  animation: conflict-rule-in var(--motion-base) var(--ease-out);
+.ds-cell.is-conflict .ds-cell__value::after {
+  animation: conflict-rule-in var(--ds-motion-duration-base) var(--ds-motion-ease-out);
 }
 
 @keyframes conflict-rule-in {
@@ -83,6 +96,7 @@
     opacity: 0.4;
     transform: translateX(-50%) scaleX(0.22);
   }
+
   to {
     opacity: 1;
     transform: translateX(-50%) scaleX(1);
@@ -92,50 +106,35 @@
 /* Keypad counters: a short tone change, never a layout step. */
 
 .key__count.is-changing {
-  animation: count-change var(--motion-fast) var(--ease-out);
+  animation: count-change var(--ds-motion-duration-fast) var(--ds-motion-ease-out);
 }
 
 @keyframes count-change {
   from {
     opacity: 0.35;
   }
+
   to {
     opacity: 1;
   }
 }
 
 /* Press feedback ----------------------------------------------------------
-   One pixel down, no ripple. Disabled controls keep their static state. */
+   Two pixels down, no ripple. Disabled controls keep their static state. */
 
-.btn,
-.icon-button,
 .tool,
 .key,
-.difficulty,
-.home__continue,
-.home__link,
-.sheet-difficulty,
-.segmented__button,
-.toggle,
-.game-top__difficulty {
+.appbar-difficulty {
   transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    transform var(--motion-fast) var(--ease-out);
+    background-color var(--ds-motion-duration-fast) var(--ds-motion-ease-out),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-out),
+    color var(--ds-motion-duration-fast) var(--ds-motion-ease-out),
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-out);
 }
 
-.btn:active:not(:disabled),
-.icon-button:active:not(:disabled),
 .tool:active:not(:disabled),
 .key:active:not(:disabled),
-.difficulty:active:not(:disabled),
-.home__continue:active:not(:disabled),
-.home__link:active:not(:disabled),
-.sheet-difficulty:active:not(:disabled),
-.segmented__button:active:not(:disabled),
-.toggle:active:not(:disabled),
-.game-top__difficulty:active:not(:disabled) {
+.appbar-difficulty:active:not(:disabled) {
   transform: translateY(var(--press-shift));
 }
 
@@ -143,96 +142,18 @@
 
 .keypad-mount.is-entering,
 .hint-mount.is-entering {
-  animation: panel-in var(--motion-base) var(--ease-out);
-}
-
-.result-mount.is-entering {
-  animation: panel-in var(--motion-slow) var(--ease-out);
+  animation: panel-in var(--ds-motion-duration-enter) var(--ds-motion-ease-out);
 }
 
 @keyframes panel-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Dialogs ----------------------------------------------------------------
-   Native <dialog> owns focus and modality. @starting-style starts the entry;
-   allow-discrete lets the outgoing frame finish before the top layer is
-   removed. Browsers without these features simply show/hide instantly. */
-
-.dialog--pause {
-  opacity: 0;
-  transition-property: opacity, overlay, display;
-  transition-duration: var(--motion-close);
-  transition-timing-function: var(--ease-out);
-  transition-behavior: allow-discrete;
-}
-
-.dialog--pause[open] {
-  opacity: 1;
-  transition-duration: var(--motion-base);
-}
-
-.dialog--pause .pause {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  transition:
-    opacity var(--motion-base) var(--ease-out),
-    transform var(--motion-base) var(--ease-out);
-}
-
-.dialog--sheet {
-  opacity: 0;
-  transform: translateY(8px);
-  transition-property: opacity, transform, overlay, display;
-  transition-duration: var(--motion-close);
-  transition-timing-function: var(--ease-out);
-  transition-behavior: allow-discrete;
-}
-
-.dialog--sheet[open] {
-  opacity: 1;
-  transform: translateY(0);
-  transition-duration: var(--motion-base);
-}
-
-.dialog:not([open]) {
-  pointer-events: none;
-}
-
-.dialog::backdrop {
-  opacity: 0;
-  transition: opacity var(--motion-close) var(--ease-out);
-}
-
-.dialog[open]::backdrop {
-  opacity: 1;
-  transition-duration: var(--motion-base);
-}
-
-@starting-style {
-  .dialog--pause[open] {
-    opacity: 0;
-  }
-
-  .dialog--pause[open] .pause {
-    opacity: 0.6;
-    transform: scale(0.99);
-  }
-
-  .dialog--sheet[open] {
-    opacity: 0;
     transform: translateY(8px);
   }
 
-  .dialog[open]::backdrop {
-    opacity: 0;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -252,19 +173,20 @@
 .screen.is-entering {
   position: relative;
   z-index: 2;
-  animation: screen-in var(--motion-slow) var(--ease-out);
+  animation: screen-in var(--ds-motion-duration-slow) var(--ds-motion-ease-out);
 }
 
 .screen.is-leaving {
   pointer-events: none;
-  animation: screen-out var(--motion-fast) var(--ease-out) forwards;
+  animation: screen-out var(--ds-motion-duration-fast) var(--ds-motion-ease-out) forwards;
 }
 
 @keyframes screen-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -275,6 +197,7 @@
   from {
     opacity: 1;
   }
+
   to {
     opacity: 0;
   }
@@ -282,72 +205,47 @@
 
 /* Reduced motion ----------------------------------------------------------
    The base stylesheet already collapses durations; these rules also remove
-   transform accents so states are immediate, not merely very fast. */
+   transform accents so states are immediate, not merely very fast. Dialog,
+   sheet and backdrop reduced-motion rules live in the DS bundle. */
 
 @media (prefers-reduced-motion: reduce) {
-  .cell.is-selected::before,
-  .cell__value.is-entering,
-  .cell__value.is-leaving,
-  .cell.is-conflict .cell__value::after,
+  .ds-board .ds-cell.is-selected::before,
+  .ds-cell__value.is-entering,
+  .ds-cell__value.is-leaving,
+  .ds-cell.is-conflict .ds-cell__value::after,
   .key__count.is-changing,
   .keypad-mount.is-entering,
   .hint-mount.is-entering,
-  .result-mount.is-entering,
   .screen.is-entering,
   .screen.is-leaving {
     animation: none !important;
   }
 
-  .cell__note {
+  .board-note {
     transition: none !important;
   }
 
-  .dialog,
-  .dialog::backdrop {
-    transition-duration: 0.01ms !important;
-  }
-
-  .dialog--pause[open],
-  .dialog--pause[open] .pause,
-  .dialog--sheet[open] {
-    opacity: 1 !important;
+  .ds-board .ds-cell.is-selected::before {
     transform: none !important;
-  }
-
-  .dialog[open]::backdrop {
-    opacity: 1 !important;
   }
 }
 
-[data-motion="reduced"] .cell.is-selected::before,
-[data-motion="reduced"] .cell__value.is-entering,
-[data-motion="reduced"] .cell__value.is-leaving,
-[data-motion="reduced"] .cell.is-conflict .cell__value::after,
+[data-motion="reduced"] .ds-board .ds-cell.is-selected::before,
+[data-motion="reduced"] .ds-cell__value.is-entering,
+[data-motion="reduced"] .ds-cell__value.is-leaving,
+[data-motion="reduced"] .ds-cell.is-conflict .ds-cell__value::after,
 [data-motion="reduced"] .key__count.is-changing,
 [data-motion="reduced"] .keypad-mount.is-entering,
 [data-motion="reduced"] .hint-mount.is-entering,
-[data-motion="reduced"] .result-mount.is-entering,
 [data-motion="reduced"] .screen.is-entering,
 [data-motion="reduced"] .screen.is-leaving {
   animation: none !important;
 }
 
-[data-motion="reduced"] .cell__note {
+[data-motion="reduced"] .board-note {
   transition: none !important;
 }
 
-[data-motion="reduced"] .dialog,
-[data-motion="reduced"] .dialog::backdrop {
-  transition-duration: 0.01ms !important;
-}
-
-[data-motion="reduced"] .dialog--pause[open],
-[data-motion="reduced"] .dialog--pause[open] .pause,
-[data-motion="reduced"] .dialog--sheet[open] {
-  opacity: 1 !important;
+[data-motion="reduced"] .ds-board .ds-cell.is-selected::before {
   transform: none !important;
-}
-
-[data-motion="reduced"] .dialog[open]::backdrop {
-  opacity: 1 !important;
 }

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1C1B18" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A quiet sudoku. Take your time.">
   <meta name="app-env" content="production">
-  <meta name="app-build" content="81eaa65a07">
+  <meta name="app-build" content="a8ca9ce44f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Quiet Sudoku">
@@ -85,35 +85,38 @@
     </section>
 
     <section id="screen-game" class="screen screen--game" hidden>
-      <header class="game-top">
-        <h1 id="game-brand" class="game-top__brand"></h1>
-        <button id="game-difficulty" class="game-top__difficulty" type="button" aria-haspopup="dialog">
-          <span id="game-difficulty-text"></span>
-          <svg class="icon game-top__chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
-        </button>
-        <div id="game-timer-wrap" class="game-top__timer">
-          <span id="game-time-label" class="sr-only"></span>
-          <span id="game-timer" class="game-top__timer-value" aria-hidden="false">00:00</span>
+      <header class="ds-appbar ds-appbar--ruled">
+        <div class="ds-appbar__center">
+          <h1 id="game-brand" class="ds-appbar__title"></h1>
+          <button id="game-difficulty" class="ds-appbar__meta appbar-difficulty" type="button" aria-haspopup="dialog">
+            <span id="game-difficulty-text"></span>
+            <svg class="ds-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+          </button>
         </div>
-        <button id="game-pause" class="icon-button game-top__pause ds-icon-button" type="button"></button>
+        <div class="ds-appbar__end">
+          <div id="game-timer-wrap" class="ds-appbar__timer">
+            <span id="game-time-label" class="sr-only"></span>
+            <span id="game-timer" aria-hidden="false">00:00</span>
+          </div>
+          <button id="game-pause" class="ds-icon-button" type="button"></button>
+        </div>
       </header>
 
       <div id="board-mount" class="board-mount"></div>
 
       <div class="game__air" aria-hidden="true"></div>
 
-      <p id="game-status" class="game-status" role="status" aria-live="off"></p>
+      <p id="game-status" class="ds-status game-status" role="status" aria-live="off"></p>
 
       <div id="game-error" class="game-error" role="alert" hidden>
-        <span id="game-error-text" class="game-error__text"></span>
-        <button id="game-error-retry" class="btn btn--secondary game-error__retry" type="button"></button>
+        <span id="game-error-text" class="ds-status ds-status--wrap ds-status--danger game-error__text"></span>
+        <button id="game-error-retry" class="ds-button ds-button--secondary ds-button--sm" type="button"></button>
       </div>
 
       <div id="game-dock" class="game__dock">
         <div id="toolbar-mount" class="toolbar-mount"></div>
         <div id="hint-mount" class="hint-mount" hidden></div>
         <div id="keypad-mount" class="keypad-mount"></div>
-        <div id="result-mount" class="result-mount" hidden></div>
       </div>
     </section>
   </main>
@@ -123,15 +126,15 @@
       <p class="eyebrow" id="boot-fallback-brand">A QUIET SUDOKU</p>
       <h1 class="boot-fallback__title" id="boot-fallback-tagline">take your time.</h1>
       <p id="boot-fallback-text" class="boot-fallback__text"></p>
-      <button id="boot-fallback-reload" class="btn btn--secondary" type="button">Reload</button>
+      <button id="boot-fallback-reload" class="ds-button ds-button--secondary" type="button">Reload</button>
     </div>
   </div>
 
-  <dialog id="dialog-pause" class="dialog dialog--pause" aria-modal="true"></dialog>
+  <dialog id="dialog-pause" class="ds-dialog" data-ds-variant="fullscreen" aria-modal="true"></dialog>
 
-  <dialog id="dialog-sheet" class="dialog dialog--sheet" aria-modal="true">
-    <div class="sheet"></div>
-  </dialog>
+  <dialog id="dialog-sheet" class="ds-dialog" data-ds-variant="sheet" aria-modal="true"></dialog>
+
+  <dialog id="dialog-result" class="ds-dialog" data-ds-variant="sheet" aria-modal="true"></dialog>
 
   <div id="live-polite" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="live-assertive" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>

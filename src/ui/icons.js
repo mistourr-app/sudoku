@@ -66,7 +66,7 @@ export function createMark({ size = 40, className = 'wordmark-mark' } = {}) {
       const filled = row === 1 && col === 1;
       dots.push(
         `<circle cx="${cx}" cy="${cy}" r="1.55" ${
-          filled ? 'fill="var(--accent)" stroke="var(--accent)"' : ''
+          filled ? 'fill="var(--ds-accent-primary)" stroke="var(--ds-accent-primary)"' : ''
         }/>`,
       );
     }

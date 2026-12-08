@@ -1,4 +1,4 @@
-/** Settings sheet body. Controls are native buttons; changes apply immediately. */
+/** Settings sheet body. DS rows; changes apply immediately. */
 
 import { BRAND, t } from '../i18n/index.js';
 import { createElement } from './icons.js';
@@ -19,16 +19,26 @@ const MOTIONS = [
   ['off', 'settings.motionOff'],
 ];
 
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
 export function createSettingsView({ mount, onChange, onResetStats }) {
   const segmentedButtons = [];
   const toggles = new Map();
+  const helpers = new Map();
+  let hapticsView = { supported: true, reason: 'api' };
+  let volumeInput = null;
+  let volumeOutput = null;
+  let pendingVolume = null;
+  let volumeFrame = 0;
 
   const section = (titleKey) =>
-    createElement('h3', { class: 'sheet__section-title', text: t(titleKey) });
+    createElement('h3', { class: 'ds-section-label', text: t(titleKey) });
 
-  function segmented(key, options, labelKey, helperKey) {
+  function segmented(key, options, labelKey) {
     const group = createElement('div', {
-      class: 'segmented',
+      class: 'ds-segmented ds-segmented--inline',
       role: 'group',
       'aria-label': t(labelKey),
     });
@@ -40,7 +50,7 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
       };
       const attrs = {
         type: 'button',
-        class: 'segmented__button',
+        class: 'ds-segmented__button',
         text: t(textKey),
         'data-setting': key,
         'data-value': value,
@@ -51,48 +61,144 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
       group.append(button);
       segmentedButtons.push(button);
     }
-    return createElement('div', { class: 'setting__control' }, [group]);
+    return group;
   }
 
-  function row(labelKey, control, helperKey, id) {
-    return createElement('div', { class: 'setting' }, [
-      createElement('div', { class: 'setting__text' }, [
-        createElement('span', { class: 'setting__label', id, text: t(labelKey) }),
-        helperKey ? createElement('span', { class: 'setting__helper', text: t(helperKey) }) : null,
+  function staticRow(labelKey, control, helperKey, id) {
+    return createElement('div', { class: 'ds-setting ds-setting--static' }, [
+      createElement('div', { class: 'ds-setting__text' }, [
+        createElement('span', { class: 'ds-setting__label', id, text: t(labelKey) }),
+        helperKey ? createElement('span', { class: 'ds-setting__helper', text: t(helperKey) }) : null,
       ]),
-      control,
+      createElement('div', { class: 'ds-setting__control' }, [control]),
     ]);
   }
 
-  function toggle(key, labelKey) {
-    const track = createElement('span', { class: 'toggle__track', 'aria-hidden': 'true' }, [
-      createElement('span', { class: 'toggle__knob' }),
-    ]);
+  function toggleRow(key, labelKey, helperKey, id) {
+    const helperId = helperKey ? `${id}-helper` : undefined;
+    const helper = helperKey
+      ? createElement('span', { class: 'ds-setting__helper', id: helperId, text: t(helperKey) })
+      : null;
     const button = createElement(
       'button',
       {
         type: 'button',
-        class: 'toggle',
+        class: 'ds-setting',
         role: 'switch',
         'aria-checked': 'false',
-        'aria-label': t(labelKey),
+        'aria-labelledby': id,
+        'aria-describedby': helperId,
         'data-setting': key,
       },
-      [track],
+      [
+        createElement('span', { class: 'ds-setting__text' }, [
+          createElement('span', { class: 'ds-setting__label', id, text: t(labelKey) }),
+          helper,
+        ]),
+        createElement('span', { class: 'ds-setting__control' }, [
+          createElement('span', { class: 'ds-switch', 'aria-hidden': 'true' }, [
+            createElement('span', { class: 'ds-switch__knob' }),
+          ]),
+        ]),
+      ],
     );
     button.addEventListener('click', () => {
       const pressed = button.getAttribute('aria-checked') === 'true';
       onChange?.(key, !pressed);
     });
     toggles.set(key, button);
-    return createElement('div', { class: 'setting__control' }, [button]);
+    if (helper) helpers.set(key, { node: helper, textKey: helperKey });
+    return button;
   }
 
-  const storageLine = createElement('p', { class: 'sheet__note sheet__note--warning', hidden: true });
+  function paintVolume(value) {
+    if (!volumeInput || !volumeOutput) return;
+    const number = Math.round(clamp(Number(value) || 0, 0, 100));
+    volumeInput.value = String(number);
+    volumeInput.style.setProperty('--_fill', `${number}%`);
+    volumeInput.setAttribute('aria-valuetext', `${number}%`);
+    volumeOutput.textContent = `${number}%`;
+  }
+
+  function flushVolume() {
+    if (volumeFrame) {
+      cancelAnimationFrame(volumeFrame);
+      volumeFrame = 0;
+    }
+    if (pendingVolume === null) return;
+    const value = pendingVolume;
+    pendingVolume = null;
+    onChange?.('volume', value);
+  }
+
+  function rangeRow(labelKey, helperKey, id) {
+    const outputId = `${id}-value`;
+    const labelId = `${id}-label`;
+    volumeOutput = createElement('output', {
+      class: 'ds-range__value',
+      id: outputId,
+      for: id,
+      'data-ds-range-output': id,
+      text: '100%',
+    });
+    volumeInput = createElement('input', {
+      class: 'ds-range',
+      id,
+      type: 'range',
+      min: '0',
+      max: '100',
+      step: '1',
+      value: '100',
+      'data-ds-output': outputId,
+      'data-ds-suffix': '%',
+      'aria-labelledby': labelId,
+    });
+    volumeInput.addEventListener('input', () => {
+      const value = Math.round(clamp(Number(volumeInput.value) || 0, 0, 100));
+      paintVolume(value);
+      pendingVolume = value;
+      if (!volumeFrame) {
+        volumeFrame = requestAnimationFrame(() => {
+          volumeFrame = 0;
+          if (pendingVolume === null) return;
+          const next = pendingVolume;
+          pendingVolume = null;
+          onChange?.('volume', next);
+        });
+      }
+    });
+    volumeInput.addEventListener('change', () => {
+      pendingVolume = Math.round(clamp(Number(volumeInput.value) || 0, 0, 100));
+      flushVolume();
+    });
+    const row = createElement('label', {
+      class: 'ds-setting ds-setting--static ds-setting--stack',
+      for: id,
+    }, [
+      createElement('span', { class: 'ds-setting__head' }, [
+        createElement('span', { class: 'ds-setting__label', id: labelId, text: t(labelKey) }),
+        volumeOutput,
+      ]),
+      createElement('span', { class: 'ds-setting__helper', text: t(helperKey) }),
+      volumeInput,
+    ]);
+    return row;
+  }
+
+  function hapticsHelper(reason) {
+    if (reason === 'ios') return t('settings.hapticsUnavailableIos');
+    if (reason === 'android-firefox') return t('settings.hapticsUnavailableFirefox');
+    return t('settings.hapticsUnavailable');
+  }
+
+  const storageLine = createElement('p', {
+    class: 'ds-status ds-status--wrap ds-status--warning settings__note',
+    hidden: true,
+  });
 
   const resetButton = createElement('button', {
     type: 'button',
-    class: 'btn btn--ghost settings__reset',
+    class: 'ds-button ds-button--ghost ds-button--block settings__reset',
     text: t('settings.resetStatistics'),
   });
   resetButton.addEventListener('click', () => onResetStats?.());
@@ -101,70 +207,106 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
   const build = document.querySelector('meta[name="app-build"]')?.getAttribute('content') || '';
   const versionText = build && build !== '__BUILD_ID__' ? `${version}+${build}` : version;
 
-  const body = createElement('div', { class: 'settings' }, [
-    section('settings.appearance'),
-    row('settings.theme', segmented('theme', THEMES, 'settings.theme', 'settings.themeHelper'), 'settings.themeHelper', 'setting-theme'),
-    row(
+  const appearance = createElement('div', { class: 'ds-settings' }, [
+    staticRow(
+      'settings.theme',
+      segmented('theme', THEMES, 'settings.theme'),
+      'settings.themeHelper',
+      'setting-theme',
+    ),
+    staticRow(
       'settings.digitSize',
-      segmented('digitSize', SIZES, 'settings.digitSize', null),
+      segmented('digitSize', SIZES, 'settings.digitSize'),
       'settings.sizeHelper',
       'setting-size',
     ),
-    row('settings.highlightConflicts', toggle('highlightConflicts', 'settings.highlightConflicts'), null, 'setting-conflicts'),
-    row('settings.highlightSame', toggle('highlightSameDigits', 'settings.highlightSame'), null, 'setting-same'),
-    row(
+    toggleRow('highlightConflicts', 'settings.highlightConflicts', null, 'setting-conflicts'),
+    toggleRow('highlightSameDigits', 'settings.highlightSame', null, 'setting-same'),
+    staticRow(
       'settings.reduceMotion',
-      segmented('reduceMotion', MOTIONS, 'settings.reduceMotion', null),
+      segmented('reduceMotion', MOTIONS, 'settings.reduceMotion'),
       null,
       'setting-motion',
     ),
-    row('settings.timer', toggle('timer', 'settings.timer'), 'settings.timerHelper', 'setting-timer'),
-    section('settings.sound'),
-    row('settings.sound', toggle('sound', 'settings.sound'), 'settings.soundHelper', 'setting-sound'),
-    row(
-      'settings.ambient',
-      toggle('ambient', 'settings.ambient'),
-      'settings.ambientHelper',
-      'setting-ambient',
-    ),
-    section('settings.data'),
-    createElement('p', { class: 'sheet__note', text: t('settings.dataLine') }),
+    toggleRow('timer', 'settings.timer', 'settings.timerHelper', 'setting-timer'),
+  ]);
+
+  const sound = createElement('div', { class: 'ds-settings' }, [
+    toggleRow('sound', 'settings.sound', 'settings.soundHelper', 'setting-sound'),
+    toggleRow('music', 'settings.ambient', 'settings.ambientHelper', 'setting-ambient'),
+    toggleRow('haptics', 'settings.haptics', 'settings.hapticsHelper', 'setting-haptics'),
+    rangeRow('settings.volume', 'settings.volumeHelper', 'setting-volume'),
+  ]);
+
+  const data = createElement('div', { class: 'settings__group' }, [
+    createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.dataLine') }),
     storageLine,
     resetButton,
-    section('settings.about'),
-    createElement('p', { class: 'sheet__note', text: t('settings.aboutLine') }),
-    createElement('p', { class: 'sheet__note sheet__note--meta' }, [
+  ]);
+
+  const about = createElement('div', { class: 'settings__group' }, [
+    createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.aboutLine') }),
+    createElement('p', { class: 'ds-dialog__text settings__note' }, [
       createElement('a', {
-        class: 'sheet__link',
+        class: 'settings__link',
         href: BRAND.privacyUrl,
         text: t('settings.privacy'),
       }),
     ]),
     createElement('p', {
-      class: 'sheet__note sheet__note--meta',
+      class: 'ds-dialog__text settings__note',
       text: t('settings.musicCredit'),
     }),
-    createElement('p', { class: 'sheet__note sheet__note--meta', text: t('settings.noAccount') }),
-    createElement('p', { class: 'sheet__note sheet__note--meta', text: t('settings.offline') }),
+    createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.noAccount') }),
+    createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.offline') }),
     createElement('p', {
-      class: 'sheet__note sheet__note--meta',
+      class: 'ds-dialog__text settings__note',
       text: `${t('settings.version')} ${versionText}`,
     }),
-    createElement('p', { class: 'sheet__note sheet__note--meta', text: t('settings.saved') }),
+    createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.saved') }),
+  ]);
+
+  const body = createElement('div', { class: 'settings' }, [
+    createElement('section', { class: 'settings__group' }, [
+      section('settings.appearance'),
+      appearance,
+    ]),
+    createElement('section', { class: 'settings__group' }, [section('settings.sound'), sound]),
+    createElement('section', { class: 'settings__group' }, [section('settings.data'), data]),
+    createElement('section', { class: 'settings__group' }, [section('settings.about'), about]),
   ]);
 
   mount.replaceChildren(body);
 
   function update(state, view = {}) {
     const settings = state?.settings || {};
+    hapticsView = view.haptics || hapticsView;
     for (const button of segmentedButtons) {
       const key = button.dataset.setting;
       const value = button.dataset.value;
       button.setAttribute('aria-pressed', String(settings[key] === value));
     }
     for (const [key, button] of toggles) {
+      if (key === 'haptics') continue;
       button.setAttribute('aria-checked', String(Boolean(settings[key])));
     }
+    const hapticsButton = toggles.get('haptics');
+    const hapticsSupported = hapticsView.supported !== false;
+    if (hapticsButton) {
+      hapticsButton.disabled = !hapticsSupported;
+      hapticsButton.setAttribute('aria-disabled', String(!hapticsSupported));
+      hapticsButton.setAttribute(
+        'aria-checked',
+        String(hapticsSupported && Boolean(settings.haptics)),
+      );
+      const helper = helpers.get('haptics');
+      if (helper) {
+        helper.node.textContent = hapticsSupported
+          ? t(helper.textKey)
+          : hapticsHelper(hapticsView.reason);
+      }
+    }
+    paintVolume(settings.volume);
     const available = view.storageAvailable !== false;
     storageLine.hidden = available;
     storageLine.textContent = available ? '' : t('settings.storageUnavailable');

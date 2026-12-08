@@ -58,7 +58,7 @@ function paceGraph(elapsed, best) {
       y1: 21,
       x2: 96,
       y2: 21,
-      stroke: 'var(--line)',
+      stroke: 'var(--ds-border-line)',
       'stroke-width': 1,
     }),
   );
@@ -70,7 +70,7 @@ function paceGraph(elapsed, best) {
       y1: 8,
       x2: bestX,
       y2: 21,
-      stroke: 'var(--line-strong)',
+      stroke: 'var(--ds-border-strong)',
       'stroke-width': 1,
     }),
     svgElement('rect', {
@@ -78,7 +78,7 @@ function paceGraph(elapsed, best) {
       y: 6,
       width: 3,
       height: 3,
-      fill: 'var(--line-strong)',
+      fill: 'var(--ds-border-strong)',
     }),
   );
 
@@ -89,7 +89,7 @@ function paceGraph(elapsed, best) {
       y1: 13,
       x2: currentX,
       y2: 21,
-      stroke: 'var(--ink)',
+      stroke: 'var(--ds-text-primary)',
       'stroke-width': 1.5,
     }),
     svgElement('rect', {
@@ -97,29 +97,29 @@ function paceGraph(elapsed, best) {
       y: 11,
       width: 4,
       height: 4,
-      fill: 'var(--ink)',
+      fill: 'var(--ds-text-primary)',
     }),
   );
 
   return svg;
 }
 
-export function createResultView({ mount, onNewPuzzle, onMenu }) {
+export function createResultView({ dialog, onNewPuzzle, onMenu }) {
   const title = createElement('h2', {
-    class: 'result__title',
+    class: 'ds-result__title',
     id: 'result-title',
     tabindex: '-1',
     text: t('result.title'),
   });
-  const newBest = createElement('p', { class: 'result__best-line', hidden: true });
-  const timeValue = createElement('dd', { class: 'result__value' });
-  const difficultyValue = createElement('dd', { class: 'result__value result__value--word' });
-  const hintsValue = createElement('dd', { class: 'result__value' });
-  const bestValue = createElement('dd', { class: 'result__value result__value--best' });
+  const newBest = createElement('p', { class: 'ds-result__kicker', hidden: true });
+  const bestLine = createElement('p', { class: 'ds-result__best' });
+  const timeValue = createElement('dd', { class: 'ds-result__value' });
+  const difficultyValue = createElement('dd', { class: 'ds-result__value ds-result__value--word' });
+  const hintsValue = createElement('dd', { class: 'ds-result__value' });
 
   const stat = (labelKey, value, className = '') =>
-    createElement('div', { class: `result__stat ${className}`.trim() }, [
-      createElement('dt', { class: 'result__label', text: t(labelKey) }),
+    createElement('div', { class: `ds-result__stat ${className}`.trim() }, [
+      createElement('dt', { class: 'ds-result__label', text: t(labelKey) }),
       value,
     ]);
 
@@ -159,7 +159,7 @@ export function createResultView({ mount, onNewPuzzle, onMenu }) {
     'button',
     {
       type: 'button',
-      class: 'btn btn--primary result__action ds-button ds-button--primary',
+      class: 'ds-button ds-button--primary',
       text: t('result.newPuzzle'),
     },
   );
@@ -167,39 +167,67 @@ export function createResultView({ mount, onNewPuzzle, onMenu }) {
     'button',
     {
       type: 'button',
-      class: 'btn btn--secondary result__action ds-button ds-button--secondary',
+      class: 'ds-button ds-button--secondary',
       text: t('result.menu'),
     },
   );
-  newButton.addEventListener('click', () => onNewPuzzle?.());
-  menuButton.addEventListener('click', () => onMenu?.());
+  newButton.addEventListener('click', () => {
+    close();
+    onNewPuzzle?.();
+  });
+  menuButton.addEventListener('click', () => {
+    close();
+    onMenu?.();
+  });
 
   const card = createElement(
     'section',
-    { class: 'result', 'aria-labelledby': 'result-title', hidden: true },
+    { class: 'ds-result', 'aria-labelledby': 'result-title' },
     [
-      createElement('span', { class: 'result__rule', 'aria-hidden': 'true' }),
+      createElement('span', { class: 'ds-result__rule', 'aria-hidden': 'true' }),
       title,
-      createElement('p', { class: 'result__line', text: BRAND.line }),
-      createElement('dl', { class: 'result__stats' }, [
-        stat('result.time', timeValue),
-        stat('result.difficulty', difficultyValue, 'result__stat--difficulty'),
-        stat('result.hints', hintsValue),
-        stat('result.best', bestValue, 'result__stat--best'),
-      ]),
+      createElement('p', { class: 'ds-result__line', text: BRAND.line }),
       newBest,
+      createElement('dl', { class: 'ds-result__stats' }, [
+        stat('result.time', timeValue),
+        stat('result.difficulty', difficultyValue),
+        stat('result.hints', hintsValue),
+      ]),
+      bestLine,
       evidence,
-      createElement('div', { class: 'result__actions' }, [newButton, menuButton]),
     ],
   );
-  mount.replaceChildren(card);
+
+  const sheetTitle = createElement('h2', {
+    class: 'ds-dialog__title',
+    id: 'result-sheet-title',
+    text: t('result.sheetTitle'),
+  });
+  const body = createElement('div', { class: 'ds-dialog__body' }, [card]);
+  const footer = createElement('footer', { class: 'ds-dialog__footer' }, [
+    createElement('div', { class: 'ds-dialog__actions' }, [newButton, menuButton]),
+  ]);
+  const panel = createElement('div', { class: 'ds-dialog__panel' }, [
+    createElement('header', { class: 'ds-dialog__header' }, [sheetTitle]),
+    body,
+    footer,
+  ]);
+  dialog.replaceChildren(panel);
+  dialog.setAttribute('aria-labelledby', 'result-sheet-title');
+  dialog.addEventListener('cancel', (event) => event.preventDefault());
+
+  function close() {
+    if (dialog.open) dialog.close();
+  }
 
   function update(state, view = {}) {
     const game = state?.game;
     const completed = game?.phase === 'completed';
-    card.hidden = !completed;
-    mount.hidden = !completed;
-    if (!completed) return;
+    const visible = completed && !view.pending && view.visible !== false;
+    if (!visible) {
+      close();
+      return;
+    }
 
     newButton.disabled = Boolean(view.pending);
     menuButton.disabled = Boolean(view.pending);
@@ -231,15 +259,16 @@ export function createResultView({ mount, onNewPuzzle, onMenu }) {
     timeValue.textContent = timerEnabled ? formatDuration(elapsed) : t('result.timerOff');
     difficultyValue.textContent = t(`difficulties.${difficulty}`);
     hintsValue.textContent = String(hints);
-    bestValue.textContent = hasBest ? formatDuration(best) : t('result.noTime');
+    bestLine.textContent = hasBest
+      ? t('result.personalBest', { time: formatDuration(best) })
+      : t('result.noBest');
+    bestLine.classList.toggle('is-best', timerEnabled && isNewBest);
 
     if (timerEnabled && isNewBest) {
       newBest.hidden = false;
       newBest.textContent = t('result.newBest', { difficulty: t(`difficulties.${difficulty}`) });
-      newBest.classList.add('is-best');
     } else {
       newBest.hidden = true;
-      newBest.classList.remove('is-best');
     }
 
     pace.hidden = !timerEnabled || elapsed <= 0;
@@ -311,11 +340,13 @@ export function createResultView({ mount, onNewPuzzle, onMenu }) {
         hints,
       }),
     );
+
+    if (!dialog.open) dialog.showModal();
   }
 
   function focusTitle() {
-    title.focus({ preventScroll: true });
+    if (dialog.open) title.focus({ preventScroll: true });
   }
 
-  return { update, focusTitle, card };
+  return { update, focusTitle, card, dialog };
 }

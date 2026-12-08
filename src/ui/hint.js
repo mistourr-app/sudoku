@@ -81,7 +81,7 @@ function renderDiagram({ diagram, values, row, col, digit }) {
 }
 
 export function createHintView({ mount, onApply, onDismiss }) {
-  const counter = createElement('span', { class: 'hint__counter' });
+  const counter = createElement('span', { class: 'ds-home__meta hint__counter' });
   const title = createElement('h3', { class: 'hint__title', id: 'hint-title' });
   const where = createElement('p', { class: 'hint__where', hidden: true });
   const diagram = createElement('div', {
@@ -113,25 +113,28 @@ export function createHintView({ mount, onApply, onDismiss }) {
   const note = createElement('p', { class: 'hint__note', text: t('hint.note') });
   const apply = createElement('button', {
     type: 'button',
-    class: 'btn btn--primary hint__apply',
+    class: 'ds-button ds-button--primary ds-button--sm hint__apply',
     text: t('hint.place'),
   });
   const dismiss = createElement('button', {
     type: 'button',
-    class: 'btn btn--ghost hint__dismiss',
+    class: 'ds-button ds-button--ghost ds-button--sm hint__dismiss',
     text: t('hint.dismiss'),
   });
-  const actions = createElement('div', { class: 'hint__actions' }, [apply, dismiss]);
+  const actions = createElement('div', { class: 'ds-dialog__actions hint__actions' }, [
+    apply,
+    dismiss,
+  ]);
   const panel = createElement(
     'section',
     {
-      class: 'hint',
+      class: 'ds-panel hint',
       'aria-labelledby': 'hint-title',
       'aria-describedby': 'hint-text',
       hidden: true,
     },
     [
-      createElement('div', { class: 'hint__head' }, [
+      createElement('div', { class: 'ds-dialog__header hint__head' }, [
         createElement('span', { class: 'hint__kicker', text: t('hint.panelTitle') }),
         counter,
       ]),

@@ -13,7 +13,7 @@ export const KEYS = Object.freeze({
 });
 
 export const SCHEMA = Object.freeze({
-  settings: 3,
+  settings: 4,
   game: 1,
   stats: 1,
 });
@@ -35,7 +35,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   reduceMotion: 'system',
   timer: true,
   sound: true,
-  ambient: true,
+  music: true,
+  haptics: true,
+  volume: 100,
   locale: 'en',
   lastDifficulty: 'easy',
 });
@@ -53,6 +55,13 @@ const NOTE_MASK = 0x3fe;
 const THEMES = new Set(['system', 'light', 'dark']);
 const DIGIT_SIZES = new Set(['s', 'm', 'l']);
 const MOTION = new Set(['system', 'on', 'off', 'reduced']);
+
+export function normalizeVolume(value, fallback = DEFAULT_SETTINGS.volume) {
+  if (value === null || value === undefined || value === '') return fallback;
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(100, Math.max(0, Math.round(number)));
+}
 
 function schemaNameFor(key) {
   if (key === KEYS.settings) return 'settings';
@@ -84,7 +93,15 @@ export function cloneSettings(value = DEFAULT_SETTINGS) {
       : DEFAULT_SETTINGS.reduceMotion,
     timer: typeof value.timer === 'boolean' ? value.timer : DEFAULT_SETTINGS.timer,
     sound: typeof value.sound === 'boolean' ? value.sound : DEFAULT_SETTINGS.sound,
-    ambient: typeof value.ambient === 'boolean' ? value.ambient : DEFAULT_SETTINGS.ambient,
+    music:
+      typeof value.music === 'boolean'
+        ? value.music
+        : typeof value.ambient === 'boolean'
+          ? value.ambient
+          : DEFAULT_SETTINGS.music,
+    haptics:
+      typeof value.haptics === 'boolean' ? value.haptics : DEFAULT_SETTINGS.haptics,
+    volume: normalizeVolume(value.volume, DEFAULT_SETTINGS.volume),
     locale: 'en',
     lastDifficulty: DIFFICULTIES.includes(value.lastDifficulty)
       ? value.lastDifficulty
@@ -409,10 +426,38 @@ const MIGRATIONS = {
     2: (data) => ({
       ...data,
       sound: typeof data.sound === 'boolean' ? data.sound : DEFAULT_SETTINGS.sound,
-      ambient: typeof data.ambient === 'boolean' ? data.ambient : DEFAULT_SETTINGS.ambient,
     }),
     // 2026-12-04: music is now on by default; turn ambient on for existing saves.
     3: (data) => ({ ...data, ambient: true }),
+    // 2026-12-07 (schema v4): ambient becomes music; haptics and a 0..100
+    // master volume join the schema. A legacy 0.9 volume is 90 %, not 1 %.
+    4: (data) => {
+      const source = data && typeof data === 'object' ? data : {};
+      const { ambient, ...rest } = source;
+      const legacyVolume = source.volume;
+      let volume = DEFAULT_SETTINGS.volume;
+      if (
+        legacyVolume !== null &&
+        legacyVolume !== undefined &&
+        legacyVolume !== '' &&
+        Number.isFinite(Number(legacyVolume))
+      ) {
+        const number = Number(legacyVolume);
+        volume = number > 0 && number <= 1 ? Math.round(number * 100) : normalizeVolume(number);
+      }
+      return {
+        ...rest,
+        music:
+          typeof source.music === 'boolean'
+            ? source.music
+            : typeof ambient === 'boolean'
+              ? ambient
+              : DEFAULT_SETTINGS.music,
+        haptics:
+          typeof source.haptics === 'boolean' ? source.haptics : DEFAULT_SETTINGS.haptics,
+        volume,
+      };
+    },
   },
   game: {},
   stats: {},
