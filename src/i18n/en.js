@@ -34,7 +34,7 @@ export const en = {
   },
 
   home: {
-    tagline: BRAND.tagline,
+    tagline: 'Take your time.',
     continue: 'Continue',
     continueMeta: '{difficulty} · {time}',
     continueAria: 'Continue {difficulty} · {time}. Saved game.',
@@ -42,6 +42,7 @@ export const en = {
     startAria: '{number} {difficulty}. Start puzzle.',
     statistics: 'Statistics',
     settings: 'Settings',
+    howToPlay: 'How to play',
     saved: 'Saved on this phone.',
     pending: 'Preparing…',
     pendingAria: 'Preparing a new puzzle.',

@@ -718,6 +718,7 @@ export async function createApp({
     onDifficulty: handleHomeDifficulty,
     onStats: () => openStatsSheet(),
     onSettings: () => openSettingsSheet(),
+    onHowToPlay: () => openHowToPlaySheet(),
     onRetry: () => {
       const difficulty = lastAttemptDifficulty;
       store.dispatch(A.clearError());
