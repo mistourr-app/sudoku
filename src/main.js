@@ -72,7 +72,11 @@ async function registerServiceWorker() {
   let reloading = false;
 
   try {
-    const registration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+    const registration = await navigator.serviceWorker.register('./sw.js', {
+      scope: './',
+      updateViaCache: 'none',
+    });
+    registration.update?.().catch(() => {});
 
     const offerUpdate = (worker) => {
       if (!worker || !navigator.serviceWorker.controller) return;

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1C1B18" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A quiet sudoku. Take your time.">
   <meta name="app-env" content="production">
-  <meta name="app-build" content="57740ffcb6">
+  <meta name="app-build" content="a36e8a2217">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Quiet Sudoku">
@@ -33,6 +33,23 @@
   <link rel="stylesheet" href="./src/styles/home.css">
   <link rel="stylesheet" href="./src/styles/pause.css">
 
+  <script>
+    /* Support escape hatch: /?reset=1 clears a stale service worker and cache,
+       then reloads the app from the network. */
+    (function () {
+      if (!new URLSearchParams(location.search).has('reset')) return;
+      (async function () {
+        try {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map((registration) => registration.unregister()));
+          const keys = await caches.keys();
+          await Promise.all(keys.map((key) => caches.delete(key)));
+        } finally {
+          location.replace(location.pathname);
+        }
+      })();
+    })();
+  </script>
   <script>
     /* Resolve the stored theme before first paint. No network, no layout reads. */
     (function () {
