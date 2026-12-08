@@ -104,7 +104,7 @@
   margin: 0 auto;
   padding-top: max(66px, calc(env(safe-area-inset-top) + 66px));
   padding-right: max(var(--ds-space-5), env(safe-area-inset-right));
-  padding-bottom: max(var(--ds-space-3), calc(env(safe-area-inset-bottom) + var(--ds-space-3)));
+  padding-bottom: var(--ds-layout-bottom-inset);
   padding-left: max(var(--ds-space-5), env(safe-area-inset-left));
 }
 

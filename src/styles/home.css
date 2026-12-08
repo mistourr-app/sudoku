@@ -16,10 +16,7 @@
   min-height: var(--app-height, 100svh);
   padding-top: max(0px, env(safe-area-inset-top));
   padding-right: max(var(--ds-layout-page-pad), env(safe-area-inset-right));
-  padding-bottom: max(
-    var(--ds-space-3),
-    calc(env(safe-area-inset-bottom) + var(--ds-space-3))
-  );
+  padding-bottom: var(--ds-layout-bottom-inset);
   padding-left: max(var(--ds-layout-page-pad), env(safe-area-inset-left));
   overflow-x: clip;
   background: var(--ds-bg-canvas);
