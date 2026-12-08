@@ -1,0 +1,177 @@
+/* Pause — Director layout.
+   Figma SUM / Quiet / Pause 2244:14161, 390 × 844:
+   full-screen paper, Bokushō art at the top (light 0.30 / dark 1.0),
+   title 32/35 at y 66, mono meta 12/13, bottom-anchored actions
+   (Resume 48, Home/Restart 44), footer Statistics · Settings · How to play.
+   Loaded after the Quiet Grid bundle so this file is the single pause override. */
+
+.ds-pause {
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: var(--app-height, 100svh);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--ds-bg-canvas);
+  color: var(--ds-text-primary);
+}
+
+/* Art ----------------------------------------------------------------------
+   Same box and wash as Home (13:20, max 430 column, bottom-anchored crop).
+   Light keeps the production 0.30 wash; dark uses the full-opacity art. */
+
+.ds-pause__art {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 0;
+  width: min(100%, var(--ds-layout-dialog-max));
+  aspect-ratio: 13 / 20;
+  max-height: var(--app-height, 100svh);
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.ds-pause__art-image {
+  position: absolute;
+  inset: 0;
+  background-image: url("../../assets/home/bokusho-light-780x1688.webp");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% auto;
+  opacity: 0.3;
+}
+
+[data-theme="dark"] .ds-pause__art-image {
+  background-image: url("../../assets/home/bokusho-dark-780x1688.webp");
+  opacity: 1;
+}
+
+/* Figma's two paper washes, unchanged from Home: paper from the bottom to
+   25.98 %, then paper from the left edge to the right edge. */
+.ds-pause__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(0deg, var(--ds-bg-canvas) 0%, transparent 25.98%),
+    linear-gradient(90deg, var(--ds-bg-canvas) 0%, transparent 100%);
+}
+
+@media (min-width: 600px) {
+  .ds-pause__art {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      black 10%,
+      black 90%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      black 10%,
+      black 90%,
+      transparent 100%
+    );
+  }
+}
+
+/* Content ------------------------------------------------------------------ */
+
+.ds-pause__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--ds-layout-dialog-max);
+  min-height: 100%;
+  margin: 0 auto;
+  padding-top: max(66px, calc(env(safe-area-inset-top) + 66px));
+  padding-right: max(var(--ds-space-5), env(safe-area-inset-right));
+  padding-bottom: max(var(--ds-space-3), calc(env(safe-area-inset-bottom) + var(--ds-space-3)));
+  padding-left: max(var(--ds-space-5), env(safe-area-inset-left));
+}
+
+.ds-pause__title {
+  margin: 0;
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-family-ui);
+  font-size: var(--ds-font-size-3xl);
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: var(--ds-font-line-heading);
+  letter-spacing: var(--ds-font-tracking-tight);
+  text-wrap: balance;
+}
+
+.ds-pause__meta {
+  margin: 0 0 var(--ds-space-5);
+  color: var(--ds-text-muted);
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: var(--ds-font-line-heading);
+  letter-spacing: var(--ds-font-tracking-normal);
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+}
+
+/* Actions anchor to the bottom: Resume 342 × 48 at 390, 8 px gap, then
+   Home/Restart 167 × 44 each. The footer sits 40 px below the actions. */
+
+.ds-pause__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  margin-top: auto;
+}
+
+.ds-pause__resume {
+  width: 100%;
+  min-height: var(--ds-space-7);
+}
+
+.ds-pause__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+}
+
+.ds-pause__grid > .ds-button {
+  width: 100%;
+  min-height: var(--ds-layout-tap-min);
+}
+
+.ds-pause__links {
+  flex: 0 0 auto;
+  margin-top: calc(var(--ds-space-6) + var(--ds-space-2));
+  padding-top: var(--ds-space-2);
+  min-height: calc(var(--ds-layout-tap-min) + var(--ds-space-2));
+}
+
+.ds-pause__dot {
+  color: var(--ds-text-muted);
+  font-family: var(--ds-font-family-ui);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-regular);
+  line-height: var(--ds-font-line-heading);
+}
+
+.ds-pause__link {
+  font-weight: var(--ds-font-weight-regular);
+}

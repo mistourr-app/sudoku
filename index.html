@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1C1B18" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A quiet sudoku. Take your time.">
   <meta name="app-env" content="production">
-  <meta name="app-build" content="799f47a0fa">
+  <meta name="app-build" content="a2c5e8e27e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Quiet Sudoku">
@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="./src/styles/vendor/quiet-grid/theme-sudoku-dark.css">
   <link rel="stylesheet" href="./src/styles/vendor/quiet-grid/quiet-grid.css">
   <link rel="stylesheet" href="./src/styles/home.css">
+  <link rel="stylesheet" href="./src/styles/pause.css">
 
   <script>
     /* Resolve the stored theme before first paint. No network, no layout reads. */
@@ -103,10 +104,6 @@
         </div>
       </header>
 
-      <div id="board-mount" class="board-mount"></div>
-
-      <div class="game__air" aria-hidden="true"></div>
-
       <p id="game-status" class="ds-status game-status" role="status" aria-live="off"></p>
 
       <div id="game-error" class="game-error" role="alert" hidden>
@@ -114,10 +111,14 @@
         <button id="game-error-retry" class="ds-button ds-button--secondary ds-button--sm" type="button"></button>
       </div>
 
+      <div class="game__air" aria-hidden="true"></div>
+
+      <div id="board-mount" class="board-mount"></div>
+
       <div id="game-dock" class="game__dock">
+        <div id="keypad-mount" class="keypad-mount"></div>
         <div id="toolbar-mount" class="toolbar-mount"></div>
         <div id="hint-mount" class="hint-mount" hidden></div>
-        <div id="keypad-mount" class="keypad-mount"></div>
       </div>
     </section>
   </main>

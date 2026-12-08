@@ -183,8 +183,8 @@ export const en = {
   },
 
   pause: {
-    kicker: 'Paused',
-    title: 'Paused.',
+    title: 'Paused',
+    meta: '{difficulty} · {time}',
     manual: 'The board is hidden. Take your time.',
     auto: 'The clock stopped when you left. Your game is saved.',
     restored: 'Your game is saved. Take your time.',
@@ -192,12 +192,10 @@ export const en = {
     rotate: 'The board is hidden while your phone is sideways.',
     resume: 'Resume',
     restart: 'Restart',
-    newGame: 'New game',
     home: 'Home',
     settings: 'Settings',
     statistics: 'Statistics',
     howToPlay: 'How to play',
-    timerAria: 'Elapsed time {time}',
   },
 
   howToPlay: {

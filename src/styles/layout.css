@@ -45,8 +45,12 @@
 
 .screen--game {
   --screen-pad-inline: max(var(--ds-layout-page-pad), env(safe-area-inset-right));
-  /* Keep the dock clear of the home indicator / gesture area. */
-  padding-bottom: max(var(--ds-space-5), calc(env(safe-area-inset-bottom) + var(--ds-space-5)));
+  /* Figma 2243:13115: 20 px from the toolbar to the frame edge. The dock is
+     anchored to this edge; only the air above the board flexes. */
+  --game-gap-board: 40px;
+  --game-gap-toolbar: 64px;
+  --game-gap-hint: 30px;
+  padding-bottom: max(20px, calc(env(safe-area-inset-bottom) + 20px));
 }
 
 .ds-appbar,
@@ -104,17 +108,17 @@
   display: flex;
   justify-content: center;
   width: 100%;
-  margin-top: var(--ds-space-5);
+  margin-top: 0;
   flex: 0 0 auto;
 }
 
 .game__air {
   flex: 1 1 auto;
-  min-height: var(--ds-space-3);
+  min-height: 0;
 }
 
-.game-status {
-  margin: 0 auto var(--ds-space-1);
+.screen--game > .game-status {
+  margin: var(--ds-space-2) auto 0;
 }
 
 .game-error {
@@ -142,26 +146,31 @@
   flex: 0 0 auto;
 }
 
+.keypad-mount {
+  width: 100%;
+  margin-top: var(--game-gap-board);
+}
+
 .toolbar-mount {
   display: flex;
   justify-content: center;
   width: 100%;
-  margin-bottom: var(--ds-space-2);
+  margin-top: var(--game-gap-toolbar);
 }
 
-.keypad-mount,
 .hint-mount {
   width: 100%;
+  margin-top: var(--game-gap-hint);
 }
 
 @media (min-width: 900px) {
   .screen--game {
-    --ds-layout-board-max: 560px;
+    /* 900 px high desktops cannot hold a 560 px board plus the 56 px appbar,
+       20 px status, 40 px board gap, 118 px keypad, 73 px toolbar gap, 44 px
+       toolbar and 20 px bottom edge. Cap the board by height only on short
+       desktops; taller windows keep the full 560 px. */
+    --ds-layout-board-max: min(560px, max(280px, calc(var(--app-height, 100svh) - 379px)));
     align-items: center;
-  }
-
-  .game__air {
-    min-height: var(--ds-space-6);
   }
 }
 

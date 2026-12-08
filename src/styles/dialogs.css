@@ -63,12 +63,22 @@
 }
 
 .stats__table thead th {
-  font-family: var(--ds-font-family-ui);
-  font-size: var(--ds-font-size-xs);
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-font-size-sm);
   font-weight: var(--ds-font-weight-medium);
-  letter-spacing: var(--ds-font-tracking-wide);
+  letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--ds-text-muted);
+}
+
+/* The mono header at Figma's 12/2 needs the 358 px sheet body at 390; below the
+   DS small-sheet breakpoint the four columns would collide. Keep the family
+   and uppercase, tighten size and tracking so the table stays inside 280. */
+@media (max-width: 379px) {
+  .stats__table thead th {
+    font-size: var(--ds-font-size-xs);
+    letter-spacing: 1px;
+  }
 }
 
 .stats__table tbody th {

@@ -190,6 +190,26 @@
   }
 }
 
+/* 280 px: the 50 px key token overflows the 256 px column by 26 px, so let
+   the keys follow the available width instead (44 px floor in .key). Six
+   44 px tools also no longer fit below 308 px: the redundant toolbar Pause
+   is dropped there and the appbar keeps a Pause control. */
+@media (max-width: 307px) {
+  .screen--game {
+    --ds-layout-key-w: calc(
+      (100vw - (2 * var(--ds-layout-page-pad)) - (4 * var(--ds-layout-key-gap))) / 5
+    );
+  }
+
+  .toolbar {
+    gap: 0;
+  }
+
+  .toolbar .tool[data-tool="pause"] {
+    display: none;
+  }
+}
+
 @media (min-width: 900px) {
   .screen--game {
     --ds-layout-key-w: calc(var(--ds-space-8) + var(--ds-space-4));

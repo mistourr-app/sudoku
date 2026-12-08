@@ -784,9 +784,6 @@ export async function createApp({
     onRestart: () => {
       openResetConfirm();
     },
-    onNewGame: () => {
-      openNewGameSheet();
-    },
     onHome: handlePauseHome,
     onSettings: () => {
       openSettingsSheet();
@@ -980,8 +977,8 @@ export async function createApp({
     };
     if (els.keypadMount) els.keypadMount.hidden = !nextVisible.keypad;
     if (els.hintMount) els.hintMount.hidden = !nextVisible.hint;
-    if (els.toolbarMount) els.toolbarMount.hidden = completed;
-    if (els.status) els.status.hidden = completed && !uiPending;
+    if (els.toolbarMount) els.toolbarMount.hidden = completed || hintVisible;
+    if (els.status) els.status.hidden = hintVisible || (completed && !uiPending);
     if (els.difficulty) els.difficulty.hidden = completed;
     if (nextVisible.keypad && !dockVisible.keypad) enterPanel(els.keypadMount, 140);
     if (nextVisible.hint && !dockVisible.hint) enterPanel(els.hintMount, 160);

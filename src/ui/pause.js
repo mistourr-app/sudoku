@@ -3,40 +3,60 @@
 import { formatDuration, t } from '../i18n/index.js';
 import { createElement } from './icons.js';
 
+const DIFFICULTIES = ['easy', 'medium', 'hard', 'expert'];
+
+/**
+ * Pure view model for the Director pause screen: title, difficulty · time meta
+ * and the sr-only reason that describes the dialog. Tests use it without a DOM.
+ */
+export function pauseModel(state, view = {}) {
+  const game = state?.game;
+  const rotating = view.rotate === true;
+  const difficulty =
+    [game?.puzzle?.difficulty, state?.settings?.lastDifficulty].find((value) =>
+      DIFFICULTIES.includes(value),
+    ) || 'easy';
+  const timerOff = state?.settings?.timer === false;
+  const elapsed = Number(view.elapsedMs) || Number(game?.timer?.elapsedMs) || 0;
+  const reason = view.reason || 'manual';
+  const time = timerOff ? t('game.timerOff') : formatDuration(elapsed);
+
+  let description = t('pause.manual');
+  if (rotating) description = t('pause.rotate');
+  else if (reason === 'auto') description = t('pause.auto');
+  else if (reason === 'restored') description = t('pause.restored');
+
+  return {
+    rotating,
+    title: rotating ? t('pause.rotateTitle') : t('pause.title'),
+    meta: t('pause.meta', { difficulty: t(`difficulties.${difficulty}`), time }),
+    description,
+    resumeDisabled: rotating,
+  };
+}
+
 export function createPauseView({
   dialog,
   onResume,
   onRestart,
-  onNewGame,
   onHome,
   onSettings,
   onStats,
   onHowToPlay,
 }) {
-  const kicker = createElement('p', { class: 'ds-pause__kicker', text: t('pause.kicker') });
   const meta = createElement('p', { class: 'ds-pause__meta' });
   const title = createElement('h2', { class: 'ds-pause__title', id: 'pause-title' });
-  const body = createElement('p', { class: 'ds-pause__text', id: 'pause-body' });
-  const timer = createElement('p', { class: 'ds-pause__timer' });
+  const body = createElement('p', { class: 'sr-only', id: 'pause-body' });
   const resume = createElement('button', {
     type: 'button',
     class: 'ds-button ds-button--primary ds-button--block ds-pause__resume',
     text: t('pause.resume'),
   });
-  const newGame = createElement('button', {
-    type: 'button',
-    class: 'ds-button ds-button--secondary',
-    text: t('pause.newGame'),
-  });
   const restart = createElement('button', {
     type: 'button',
     class: 'ds-button ds-button--secondary',
     text: t('pause.restart'),
-  });
-  const settings = createElement('button', {
-    type: 'button',
-    class: 'ds-button ds-button--secondary',
-    text: t('pause.settings'),
+    'aria-haspopup': 'dialog',
   });
   const home = createElement('button', {
     type: 'button',
@@ -47,34 +67,49 @@ export function createPauseView({
     type: 'button',
     class: 'ds-pause__link',
     text: t('pause.statistics'),
+    'aria-haspopup': 'dialog',
+  });
+  const settings = createElement('button', {
+    type: 'button',
+    class: 'ds-pause__link',
+    text: t('pause.settings'),
+    'aria-haspopup': 'dialog',
   });
   const howToPlay = createElement('button', {
     type: 'button',
     class: 'ds-pause__link',
     text: t('pause.howToPlay'),
+    'aria-haspopup': 'dialog',
   });
 
   resume.addEventListener('click', () => onResume?.());
   restart.addEventListener('click', () => onRestart?.());
-  newGame.addEventListener('click', () => onNewGame?.());
   home.addEventListener('click', () => onHome?.());
   settings.addEventListener('click', () => onSettings?.());
   stats.addEventListener('click', () => onStats?.());
   howToPlay.addEventListener('click', () => onHowToPlay?.());
 
+  const separator = () =>
+    createElement('span', { class: 'ds-pause__dot', text: '·', 'aria-hidden': 'true' });
+
   const actions = createElement('div', { class: 'ds-pause__actions' }, [
     resume,
-    createElement('div', { class: 'ds-pause__grid' }, [newGame, restart, settings, home]),
+    createElement('div', { class: 'ds-pause__grid' }, [home, restart]),
+  ]);
+  const links = createElement('footer', { class: 'ds-pause__links' }, [
+    stats,
+    separator(),
+    settings,
+    separator(),
+    howToPlay,
   ]);
 
   dialog.replaceChildren(
     createElement('div', { class: 'ds-pause' }, [
-      createElement('div', { class: 'ds-pause__head' }, [kicker, meta]),
-      title,
-      body,
-      timer,
-      actions,
-      createElement('div', { class: 'ds-pause__links' }, [stats, howToPlay]),
+      createElement('div', { class: 'ds-pause__art', 'aria-hidden': 'true' }, [
+        createElement('div', { class: 'ds-pause__art-image' }),
+      ]),
+      createElement('div', { class: 'ds-pause__inner' }, [title, meta, body, actions, links]),
     ]),
   );
   dialog.setAttribute('aria-labelledby', 'pause-title');
@@ -89,30 +124,13 @@ export function createPauseView({
   });
 
   function update(state, view = {}) {
-    const game = state?.game;
-    const rotating = view.rotate === true;
-    const difficulty = game?.puzzle?.difficulty || state?.settings?.lastDifficulty || 'easy';
-    meta.textContent = t(`difficulties.${difficulty}`);
-    title.textContent = rotating ? t('pause.rotateTitle') : t('pause.title');
-    const reason = view.reason || 'manual';
-    body.textContent = rotating
-      ? t('pause.rotate')
-      : reason === 'auto'
-        ? t('pause.auto')
-        : reason === 'restored'
-          ? t('pause.restored')
-          : t('pause.manual');
-    resume.disabled = rotating;
-    const elapsed = Number(view.elapsedMs) || Number(game?.timer?.elapsedMs) || 0;
-    if (state?.settings?.timer === false) {
-      timer.textContent = t('game.timerOff');
-      timer.setAttribute('aria-label', t('game.timerOff'));
-    } else {
-      timer.textContent = formatDuration(elapsed);
-      timer.setAttribute('aria-label', t('pause.timerAria', { time: formatDuration(elapsed) }));
-    }
-    dialog.dataset.reason = reason;
-    dialog.dataset.rotate = rotating ? 'true' : 'false';
+    const model = pauseModel(state, view);
+    title.textContent = model.title;
+    meta.textContent = model.meta;
+    body.textContent = model.description;
+    resume.disabled = model.resumeDisabled;
+    dialog.dataset.reason = view.reason || 'manual';
+    dialog.dataset.rotate = model.rotating ? 'true' : 'false';
   }
 
   function open() {
