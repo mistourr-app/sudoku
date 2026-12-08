@@ -8,7 +8,7 @@ Static web app; works offline after the first load.
 GitHub Pages URL: `https://mistourr-app.github.io/a-quiet-sudoku/`
 
 - Version: 1.0.0
-- Build: fca659aae8
+- Build: 660f5eac53
 - Design system: Quiet Grid 0.4.2
 
 ## Run locally

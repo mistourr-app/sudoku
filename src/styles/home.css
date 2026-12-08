@@ -27,11 +27,11 @@
 }
 
 /* Art ----------------------------------------------------------------------
-   Figma SUM / Quiet / Art 2242:13080: 390 × 600, image 780 × 1688 CROP at
-   opacity .30, bottom-anchored (the visible crop starts at 28.8 % of the
-   painting). Width follows the Home column, so the 13:20 box keeps that crop
-   at 280 / 360 / 390 / 430; on desktop it stays a 430 px column on paper.
-   Light only: the art is hidden by default and there is no dark imitation. */
+   Figma SUM / Quiet / Art 2242:13080: 390 × 600, image 780 × 1688 CROP,
+   bottom-anchored (the visible crop starts at 28.8 % of the painting). Width
+   follows the Home column, so the 13:20 box keeps that crop at 280 / 360 /
+   390 / 430; on desktop it stays a 430 px column on paper. Light uses the
+   0.30 production wash; dark uses Director's full-opacity dark art. */
 
 .ds-home__art {
   display: none;
@@ -47,7 +47,8 @@
   transform: translateX(-50%);
 }
 
-[data-theme="light"] .ds-home__art {
+[data-theme="light"] .ds-home__art,
+[data-theme="dark"] .ds-home__art {
   display: block;
 }
 
@@ -59,6 +60,11 @@
   background-position: center bottom;
   background-size: 100% auto;
   opacity: 0.3;
+}
+
+[data-theme="dark"] .ds-home__art-image {
+  background-image: url("../../assets/home/bokusho-dark-780x1688.webp");
+  opacity: 1;
 }
 
 /* Figma's two washes, unchanged: paper from the bottom to 25.98 %, then paper
