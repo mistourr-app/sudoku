@@ -68,40 +68,14 @@
   flex: 0 0 auto;
 }
 
-.ds-appbar__meta.appbar-difficulty {
-  flex-wrap: nowrap;
+.screen--game .ds-appbar__center {
+  align-items: baseline;
 }
 
-.appbar-difficulty {
-  display: inline-flex;
+.appbar-current {
   flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ds-space-1);
-  min-height: var(--ds-layout-tap-min);
-  padding: 0 var(--ds-space-1);
-  border: 0;
-  background: transparent;
   text-transform: uppercase;
   white-space: nowrap;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.appbar-difficulty:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.appbar-difficulty:active:not(:disabled) {
-  background: var(--ds-bg-sunken);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .appbar-difficulty:hover:not(:disabled) {
-    color: var(--ds-text-primary);
-    background: var(--ds-bg-sunken);
-  }
 }
 
 .board-mount {

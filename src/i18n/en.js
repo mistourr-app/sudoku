@@ -50,8 +50,6 @@ export const en = {
 
   game: {
     time: 'Time',
-    difficultyAria: 'Difficulty {difficulty}. Open the puzzle menu.',
-    pauseAria: 'Pause game',
     timerOff: 'Timer off',
     boardLabel: 'Sudoku, {difficulty}',
     boardHelp:

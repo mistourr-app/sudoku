@@ -123,8 +123,7 @@
    Two pixels down, no ripple. Disabled controls keep their static state. */
 
 .tool,
-.key,
-.appbar-difficulty {
+.key {
   transition:
     background-color var(--ds-motion-duration-fast) var(--ds-motion-ease-out),
     border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-out),
@@ -133,8 +132,7 @@
 }
 
 .tool:active:not(:disabled),
-.key:active:not(:disabled),
-.appbar-difficulty:active:not(:disabled) {
+.key:active:not(:disabled) {
   transform: translateY(var(--press-shift));
 }
 

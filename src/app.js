@@ -293,7 +293,6 @@ export async function createApp({
     timerLabel: document.getElementById('game-time-label'),
     difficulty: document.getElementById('game-difficulty'),
     difficultyText: document.getElementById('game-difficulty-text'),
-    pauseButton: document.getElementById('game-pause'),
     brand: document.getElementById('game-brand'),
     errorBar: document.getElementById('game-error'),
     errorText: document.getElementById('game-error-text'),
@@ -792,12 +791,6 @@ export async function createApp({
     onHowToPlay: () => openHowToPlaySheet(),
   });
 
-  if (els.pauseButton && !els.pauseButton.firstChild) {
-    els.pauseButton.append(createIcon('pause', { size: 20, className: 'ds-icon' }));
-    els.pauseButton.setAttribute('aria-label', t('game.pauseAria'));
-  }
-  els.pauseButton?.addEventListener('click', () => handlePauseButton());
-  els.difficulty?.addEventListener('click', () => openNewGameSheet());
   if (els.brand) els.brand.textContent = BRAND.shortName;
   if (els.difficultyText) els.difficultyText.textContent = t('difficulties.easy');
   if (els.timerLabel) els.timerLabel.textContent = t('game.time');
@@ -958,11 +951,6 @@ export async function createApp({
     const difficulty = game?.puzzle?.difficulty || state?.settings?.lastDifficulty || 'easy';
     const label = t(`difficulties.${difficulty}`);
     if (els.difficultyText) els.difficultyText.textContent = label;
-    if (els.difficulty) {
-      els.difficulty.setAttribute('aria-label', t('game.difficultyAria', { difficulty: label }));
-      els.difficulty.disabled = !game || Boolean(uiPending);
-    }
-    if (els.pauseButton) els.pauseButton.disabled = !game || game.phase !== 'playing' || Boolean(uiPending);
   }
 
   function updateHintAndDock(state, view) {

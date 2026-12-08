@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1C1B18" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A quiet sudoku. Take your time.">
   <meta name="app-env" content="production">
-  <meta name="app-build" content="a2c5e8e27e">
+  <meta name="app-build" content="93624352f4">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Quiet Sudoku">
@@ -90,17 +90,15 @@
       <header class="ds-appbar ds-appbar--ruled">
         <div class="ds-appbar__center">
           <h1 id="game-brand" class="ds-appbar__title"></h1>
-          <button id="game-difficulty" class="ds-appbar__meta appbar-difficulty" type="button" aria-haspopup="dialog">
+          <span id="game-difficulty" class="ds-appbar__meta appbar-current">
             <span id="game-difficulty-text"></span>
-            <svg class="ds-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
-          </button>
+          </span>
         </div>
         <div class="ds-appbar__end">
           <div id="game-timer-wrap" class="ds-appbar__timer">
             <span id="game-time-label" class="sr-only"></span>
             <span id="game-timer" aria-hidden="false">00:00</span>
           </div>
-          <button id="game-pause" class="ds-icon-button" type="button"></button>
         </div>
       </header>
 
