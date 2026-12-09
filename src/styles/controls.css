@@ -59,7 +59,7 @@
 }
 
 .tool:disabled {
-  opacity: 0.32;
+  opacity: 0.4;
 }
 
 .tool:active:not(:disabled) {
@@ -133,7 +133,7 @@
 
 .key__count {
   position: absolute;
-  right: 5px;
+  right: var(--ds-space-1);
   bottom: var(--ds-space-1);
   font-family: var(--ds-font-family-mono);
   font-size: var(--ds-font-size-xs);
@@ -148,7 +148,7 @@
 }
 
 .key.is-dimmed {
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
 .key.is-exhausted:disabled {

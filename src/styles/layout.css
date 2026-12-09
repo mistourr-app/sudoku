@@ -46,10 +46,11 @@
 .screen--game {
   --screen-pad-inline: max(var(--ds-layout-page-pad), env(safe-area-inset-right));
   /* Figma 2243:13115: 20 px from the toolbar to the frame edge. The dock is
-     anchored to this edge; only the air above the board flexes. */
-  --game-gap-board: 40px;
-  --game-gap-toolbar: 64px;
-  --game-gap-hint: 30px;
+     anchored to this edge; only the air above the board flexes. Gaps stay on
+     the 4 px token scale: 40 = 32 + 8, 64, and 32 (30 in the Figma frame). */
+  --game-gap-board: calc(var(--ds-space-6) + var(--ds-space-2));
+  --game-gap-toolbar: var(--ds-space-8);
+  --game-gap-hint: var(--ds-space-6);
   padding-bottom: var(--ds-layout-bottom-inset);
 }
 

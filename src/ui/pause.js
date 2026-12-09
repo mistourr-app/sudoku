@@ -105,7 +105,7 @@ export function createPauseView({
   ]);
 
   dialog.replaceChildren(
-    createElement('div', { class: 'ds-pause' }, [
+    createElement('div', { class: 'ds-pause ds-pause--top' }, [
       createElement('div', { class: 'ds-pause__art', 'aria-hidden': 'true' }, [
         createElement('div', { class: 'ds-pause__art-image' }),
       ]),

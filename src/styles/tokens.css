@@ -1,33 +1,4 @@
-/* Local font faces. All colour, type, spacing and motion tokens come from Quiet Grid. */
-
-@font-face {
-  font-family: "Inter";
-  src: url("../../assets/fonts/InterVariable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("../../assets/fonts/JetBrainsMono-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("../../assets/fonts/JetBrainsMono-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("../../assets/fonts/JetBrainsMono-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+/* Fonts and tokens.
+   Inter and JetBrains Mono ship with the Quiet Grid vendor bundle
+   (src/styles/vendor/quiet-grid/quiet-grid.css); the game declares no local
+   @font-face copies, so the DS files are the single source of truth. */

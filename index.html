@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1C1B18" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A quiet sudoku. Take your time.">
   <meta name="app-env" content="production">
-  <meta name="app-build" content="90181cbc40">
+  <meta name="app-build" content="c365047b34">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Quiet Sudoku">
@@ -30,8 +30,7 @@
   <link rel="stylesheet" href="./src/styles/vendor/quiet-grid/theme-sudoku-light.css">
   <link rel="stylesheet" href="./src/styles/vendor/quiet-grid/theme-sudoku-dark.css">
   <link rel="stylesheet" href="./src/styles/vendor/quiet-grid/quiet-grid.css">
-  <link rel="stylesheet" href="./src/styles/home.css">
-  <link rel="stylesheet" href="./src/styles/pause.css">
+  <link rel="stylesheet" href="./src/styles/art.css">
 
   <script>
     /* Support escape hatch: /?reset=1 clears a stale service worker and cache,
@@ -85,8 +84,12 @@
       var html = document.documentElement;
 
       function syncDsTheme() {
-        html.dataset.dsTheme =
-          html.dataset.theme === 'dark' ? 'sudoku-dark' : 'sudoku-light';
+        var dark = html.dataset.theme === 'dark';
+        html.dataset.dsTheme = dark ? 'sudoku-dark' : 'sudoku-light';
+        /* Quiet Grid 0.4.7 art contract: the game owns the image, DS owns the
+           crop, wash and opacity. The attribute lives on <html> so both Home
+           and Pause follow the theme without touching their markup again. */
+        html.dataset.dsArt = dark ? 'dark' : 'light';
       }
 
       syncDsTheme();

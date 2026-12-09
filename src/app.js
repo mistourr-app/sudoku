@@ -1614,7 +1614,7 @@ export async function createApp({
 
   function focusHome() {
     const target =
-      document.querySelector('.ds-home__continue:not([hidden])') ||
+      document.querySelector('.ds-home__row--primary:not([hidden])') ||
       document.querySelector('.ds-home__row:not(:disabled)') ||
       document.getElementById('home-settings');
     target?.focus({ preventScroll: true });

@@ -93,7 +93,7 @@ export function createHomeView({
   retryButton.addEventListener('click', () => onRetry?.());
 
   const wordmark = createElement('h1', {
-    class: 'ds-home__wordmark',
+    class: 'ds-home__wordmark ds-home__wordmark--trim',
     text: BRAND.wordmarkB,
   });
 
@@ -102,7 +102,7 @@ export function createHomeView({
     text: homeIndex(0),
   });
   const continueLabel = createElement('span', {
-    class: 'ds-home__label ds-home__label--continue',
+    class: 'ds-home__label',
     text: t('home.continue'),
   });
   const continueMeta = createElement('span', { class: 'ds-home__meta' });
@@ -114,7 +114,7 @@ export function createHomeView({
     'button',
     {
       type: 'button',
-      class: 'ds-home__row ds-home__row--continue ds-home__continue',
+      class: 'ds-home__row ds-home__row--primary',
     },
     [
       continueIndex,
@@ -216,8 +216,8 @@ export function createHomeView({
     pending,
   ]);
 
-  /* Decorative light-theme art. Dark keeps the plain canvas; no dark asset is
-     invented. The image and its paper washes live in home.css. */
+  /* Decorative brand art. Quiet Grid owns the crop, washes and opacity; the
+     painting itself is the one game-owned asset in art.css. */
   const art = createElement('div', { class: 'ds-home__art', 'aria-hidden': 'true' }, [
     createElement('div', { class: 'ds-home__art-image' }),
   ]);

@@ -3,7 +3,7 @@
    game-specific accents and sits before the vendor bundle. */
 
 :root {
-  --press-shift: 2px;
+  --press-shift: var(--ds-motion-shift);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -16,35 +16,8 @@
   --press-shift: 0px;
 }
 
-/* Selection ---------------------------------------------------------------
-   DS draws the inset accent frame. On the 9x9 board it gets the legacy 120ms
-   scale/fade so a moving selection reads as a state change, not a jump.
-   The frame is mirrored here so the current vendor bundle keeps working
-   until the next Quiet Grid sync. */
-
-.ds-board .ds-cell.is-selected::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  box-shadow: inset 0 0 0 var(--ds-stroke-strong) var(--ds-cell-border-selected);
-  pointer-events: none;
-  transform-origin: center;
-  animation: cell-select-in calc(var(--ds-motion-duration-fast) * 1.2)
-    var(--ds-motion-ease-out);
-}
-
-@keyframes cell-select-in {
-  from {
-    opacity: 0.4;
-    transform: scale(0.97);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
+/* Selection: Quiet Grid 0.4.7 owns the inset accent frame and its 120 ms
+   scale/fade on .ds-cell.is-selected::before. The game adds nothing. */
 
 /* Entered digits, notes, conflict ----------------------------------------- */
 
@@ -207,7 +180,6 @@
    sheet and backdrop reduced-motion rules live in the DS bundle. */
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-board .ds-cell.is-selected::before,
   .ds-cell__value.is-entering,
   .ds-cell__value.is-leaving,
   .ds-cell.is-conflict .ds-cell__value::after,
@@ -222,13 +194,8 @@
   .board-note {
     transition: none !important;
   }
-
-  .ds-board .ds-cell.is-selected::before {
-    transform: none !important;
-  }
 }
 
-[data-motion="reduced"] .ds-board .ds-cell.is-selected::before,
 [data-motion="reduced"] .ds-cell__value.is-entering,
 [data-motion="reduced"] .ds-cell__value.is-leaving,
 [data-motion="reduced"] .ds-cell.is-conflict .ds-cell__value::after,
@@ -242,8 +209,4 @@
 
 [data-motion="reduced"] .board-note {
   transition: none !important;
-}
-
-[data-motion="reduced"] .ds-board .ds-cell.is-selected::before {
-  transform: none !important;
 }

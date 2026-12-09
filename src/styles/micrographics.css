@@ -27,9 +27,11 @@
 .hint__diagram {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  /* Rows keep the 72 px footprint for sparse cells and grow only when a cell
+     really holds 7–9 candidates at the 10 px floor. Width never changes. */
+  grid-template-rows: repeat(3, minmax(24px, max-content));
   width: 72px;
-  height: 72px;
+  min-height: 72px;
   border: var(--ds-stroke-hair) solid var(--ds-border-strong);
   background: var(--ds-bg-surface);
 }
@@ -77,23 +79,23 @@
 }
 
 .hint__candidates {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-content: center;
-  justify-content: center;
+  justify-items: center;
   width: 100%;
   padding: 1px;
   font-family: var(--ds-font-family-mono);
-  font-size: 8px;
+  font-size: var(--ds-font-size-xs);
   font-weight: var(--ds-font-weight-regular);
-  line-height: 8px;
+  line-height: var(--ds-font-line-heading);
   color: var(--ds-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .hint__candidate {
   display: block;
-  width: 7px;
+  min-width: 0;
   text-align: center;
 }
 
@@ -109,7 +111,7 @@
 .hint__where {
   margin-bottom: var(--ds-space-1);
   font-family: var(--ds-font-family-mono);
-  font-size: 8px;
+  font-size: var(--ds-font-size-xs);
   font-weight: var(--ds-font-weight-regular);
   line-height: var(--ds-font-line-heading);
   letter-spacing: var(--ds-font-tracking-normal);
@@ -130,7 +132,7 @@
   align-items: center;
   gap: var(--ds-space-1);
   font-family: var(--ds-font-family-mono);
-  font-size: 8px;
+  font-size: var(--ds-font-size-xs);
   line-height: var(--ds-font-line-heading);
   color: var(--ds-text-muted);
   white-space: nowrap;
@@ -195,7 +197,7 @@
     min-height: 17px;
     padding-right: 86px;
     font-size: var(--ds-font-size-md);
-    line-height: 17px;
+    line-height: var(--ds-font-line-heading);
   }
 
   .hint__body {
@@ -212,22 +214,22 @@
   .hint__figure,
   .hint__diagram {
     width: 56px;
-    height: 56px;
+    min-height: 56px;
+  }
+
+  .hint__diagram {
+    grid-template-rows: repeat(3, minmax(18px, max-content));
   }
 
   .hint__candidates {
     padding: 0;
-    font-size: 8px;
-    line-height: 7px;
-  }
-
-  .hint__candidate {
-    width: 6px;
+    font-size: var(--ds-font-size-xs);
+    line-height: var(--ds-font-line-heading);
   }
 
   .hint__where {
-    margin-bottom: 3px;
-    font-size: 8px;
+    margin-bottom: var(--ds-space-1);
+    font-size: var(--ds-font-size-xs);
     line-height: var(--ds-font-line-heading);
   }
 
@@ -294,7 +296,7 @@
 
 .result__pace-note {
   font-family: var(--ds-font-family-mono);
-  font-size: 9px;
+  font-size: var(--ds-font-size-xs);
   line-height: var(--ds-font-line-heading);
   color: var(--ds-text-muted);
   font-variant-numeric: tabular-nums;
@@ -362,9 +364,9 @@
 }
 
 .result__map-count {
-  padding-top: 2px;
+  padding-top: var(--ds-space-1);
   font-family: var(--ds-font-family-mono);
-  font-size: 8px;
+  font-size: var(--ds-font-size-xs);
   line-height: var(--ds-font-line-heading);
   color: var(--ds-text-muted);
   font-variant-numeric: tabular-nums;
@@ -396,7 +398,7 @@
   }
 
   .result__pace-note {
-    font-size: 8px;
+    font-size: var(--ds-font-size-xs);
     line-height: var(--ds-font-line-heading);
   }
 
@@ -410,6 +412,6 @@
   }
 
   .result__map-count {
-    font-size: 8px;
+    font-size: var(--ds-font-size-xs);
   }
 }

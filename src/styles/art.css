@@ -1,0 +1,14 @@
+/* Brand art for Home and Pause.
+   Quiet Grid 0.4.7 owns the 13:20 box, the paper washes and the opacity
+   (`data-ds-art` on <html>); the game owns only the painting itself. This is
+   the one brand asset the DS deliberately does not ship. */
+
+.ds-home__art-image,
+.ds-pause__art-image {
+  background-image: url("../../assets/home/bokusho-light-780x1688.webp");
+}
+
+[data-theme="dark"] .ds-home__art-image,
+[data-theme="dark"] .ds-pause__art-image {
+  background-image: url("../../assets/home/bokusho-dark-780x1688.webp");
+}

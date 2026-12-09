@@ -66,7 +66,7 @@
   font-family: var(--ds-font-family-mono);
   font-size: var(--ds-font-size-sm);
   font-weight: var(--ds-font-weight-medium);
-  letter-spacing: 2px;
+  letter-spacing: var(--ds-font-tracking-wide);
   text-transform: uppercase;
   color: var(--ds-text-muted);
 }
@@ -77,7 +77,7 @@
 @media (max-width: 379px) {
   .stats__table thead th {
     font-size: var(--ds-font-size-xs);
-    letter-spacing: 1px;
+    letter-spacing: var(--ds-font-tracking-wide);
   }
 }
 
