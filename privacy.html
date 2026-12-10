@@ -41,6 +41,8 @@
       line-height: 1.05;
       letter-spacing: -.03em;
       font-weight: 600;
+      overflow-wrap: break-word;
+      hyphens: auto;
     }
     .date {
       margin: 0 0 32px;
@@ -76,10 +78,29 @@
       font: 12px/1.4 "SFMono-Regular", Consolas, monospace;
       letter-spacing: .04em;
     }
+    .lang {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 16px;
+      font: 12px/1.4 "SFMono-Regular", Consolas, monospace;
+      letter-spacing: .04em;
+    }
+    .lang [aria-current="page"] {
+      color: var(--muted);
+      font-weight: 600;
+      text-decoration: none;
+    }
   </style>
+  <link rel="alternate" hreflang="en" href="./privacy.html">
+  <link rel="alternate" hreflang="ru" href="./privacy.ru.html">
 </head>
 <body>
   <main>
+    <nav class="lang" aria-label="Page language">
+      <a href="./privacy.html" hreflang="en" lang="en" aria-current="page">EN</a>
+      <span aria-hidden="true">/</span>
+      <a href="./privacy.ru.html" hreflang="ru" lang="ru">RU</a>
+    </nav>
     <p class="eyebrow">A Quiet Sudoku</p>
     <h1>Privacy policy</h1>
     <p class="date">Effective 4 December 2026</p>

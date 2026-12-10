@@ -1,6 +1,6 @@
 /** Settings sheet body. DS rows; changes apply immediately. */
 
-import { BRAND, t } from '../i18n/index.js';
+import { BRAND, privacyUrl, t } from '../i18n/index.js';
 import { createElement } from './icons.js';
 
 const THEMES = [
@@ -275,7 +275,7 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
       createElement('p', { class: 'ds-dialog__text settings__note' }, [
         createElement('a', {
           class: 'settings__link',
-          href: BRAND.privacyUrl,
+          href: privacyUrl(),
           text: t('settings.privacy'),
         }),
       ]),

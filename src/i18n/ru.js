@@ -14,6 +14,8 @@ const BRAND_RU = Object.freeze({
   line: 'Каждая цифра на своём месте.',
   description:
     'Спокойное судоку. Четыре сложности, честные подсказки, офлайн, без аккаунтов и шума.',
+  // The public policy page has an English primary and a Russian translation.
+  privacyUrl: './privacy.ru.html',
 });
 
 export const ru = {

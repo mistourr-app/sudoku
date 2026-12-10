@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F3EFE4">
+  <title>Политика конфиденциальности — A Quiet Sudoku</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3efe4;
+      --ink: #24231f;
+      --ink-2: #56534a;
+      --muted: #6b665a;
+      --line: #dcd5c4;
+      --accent: #4c6b7a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.65 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: max(32px, env(safe-area-inset-top)) 24px max(48px, env(safe-area-inset-bottom));
+    }
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--accent);
+      font: 600 11px/1.4 "SFMono-Regular", Consolas, monospace;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(30px, 7vw, 44px);
+      line-height: 1.05;
+      letter-spacing: -.03em;
+      font-weight: 600;
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+    .date {
+      margin: 0 0 32px;
+      color: var(--muted);
+      font: 12px/1.5 "SFMono-Regular", Consolas, monospace;
+    }
+    h2 {
+      margin: 32px 0 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 17px;
+      line-height: 1.35;
+      font-weight: 600;
+      letter-spacing: -.01em;
+    }
+    p, li { color: var(--ink-2); }
+    p { margin: 0 0 12px; }
+    ul { margin: 0 0 12px; padding-left: 20px; }
+    li { margin: 4px 0; }
+    strong { color: var(--ink); font-weight: 600; }
+    a { color: var(--accent); text-underline-offset: 2px; }
+    .note {
+      margin: 28px 0 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: #faf7ef;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .back {
+      display: inline-block;
+      margin-top: 32px;
+      font: 12px/1.4 "SFMono-Regular", Consolas, monospace;
+      letter-spacing: .04em;
+    }
+    .lang {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 16px;
+      font: 12px/1.4 "SFMono-Regular", Consolas, monospace;
+      letter-spacing: .04em;
+    }
+    .lang [aria-current="page"] {
+      color: var(--muted);
+      font-weight: 600;
+      text-decoration: none;
+    }
+  </style>
+  <link rel="alternate" hreflang="en" href="./privacy.html">
+  <link rel="alternate" hreflang="ru" href="./privacy.ru.html">
+</head>
+<body>
+  <main>
+    <nav class="lang" aria-label="Язык страницы">
+      <a href="./privacy.html" hreflang="en" lang="en">EN</a>
+      <span aria-hidden="true">/</span>
+      <a href="./privacy.ru.html" hreflang="ru" lang="ru" aria-current="page">RU</a>
+    </nav>
+    <p class="eyebrow">A Quiet Sudoku</p>
+    <h1>Политика конфиденциальности</h1>
+    <p class="date">Действует с 4 декабря 2026 г.</p>
+
+    <p>
+      <strong>A Quiet Sudoku не собирает, не передаёт, не продаёт и не передаёт третьим лицам персональные данные.</strong>
+      В игре нет аккаунтов, рекламы, аналитики, трекинговых пикселей и
+      сторонних SDK.
+    </p>
+
+    <h2>Что остаётся на устройстве</h2>
+    <p>
+      Игра хранит текущую головоломку, историю отмен, настройки и статистику в
+      локальном хранилище браузера или приложения на устройстве. Эти данные
+      никогда не покидают устройство. Они нужны только для восстановления партии
+      и показа ваших собственных результатов.
+    </p>
+    <p>
+      Стереть их можно в любой момент через <strong>Настройки → Сбросить статистику</strong>
+      или очистив данные приложения / удалив приложение. Некоторые настройки
+      также сбрасываются на том же экране настроек.
+    </p>
+
+    <h2>Приложение для Android</h2>
+    <p>
+      Приложение для Android — офлайн-оболочка WebView вокруг той же статической
+      игры. Оно не запрашивает разрешений Android, в том числе доступа в
+      интернет. Все файлы игры, шрифты и звук поставляются внутри APK. Во время
+      работы приложение не обращается к серверу.
+    </p>
+
+    <h2>Веб-версия</h2>
+    <p>
+      Веб-версию раздаёт GitHub Pages. Как любой веб-хостинг, GitHub может
+      обрабатывать стандартные серверные журналы (например, IP-адрес, user agent
+      и время запроса), чтобы доставлять сайт и защищать его. Эта обработка
+      регулируется собственной политикой конфиденциальности GitHub. Сама игра не
+      отправляет данные ни в GitHub, ни нам. Service worker кэширует файлы игры
+      локально, чтобы игра открывалась офлайн; персональные данные он не
+      кэширует.
+    </p>
+
+    <h2>Музыка</h2>
+    <p>
+      Фоновая композиция <strong>«Ana»</strong> предоставлена
+      <strong>mobygratis</strong> и включена в приложение. Она воспроизводится
+      локально и не транслируется со сторонних сервисов. Указание: «Фоновая
+      музыка: „Ana“, предоставлена mobygratis.»
+    </p>
+
+    <h2>Третьи стороны</h2>
+    <ul>
+      <li>Нет рекламных сетей, аналитических провайдеров и сервисов трекинга.</li>
+      <li>Нет провайдеров аккаунтов и платежей.</li>
+      <li>GitHub Pages размещает необязательную веб-версию; см. раздел о веб-версии выше.</li>
+      <li>mobygratis лицензирует фоновую композицию; данные в mobygratis не отправляются.</li>
+    </ul>
+
+    <h2>Дети</h2>
+    <p>
+      Игра подходит для широкой аудитории. Поскольку она не собирает
+      персональные данные, она не собирает осознанно личную информацию от детей.
+    </p>
+
+    <h2>Ваш выбор</h2>
+    <p>
+      Поскольку мы не храним персональные данные о вас, на сервере нет аккаунта
+      или профиля, к которым можно получить доступ, которые можно исправить,
+      экспортировать или удалить. Локальными данными игры на устройстве вы
+      управляете через экран настроек или удалив приложение.
+    </p>
+
+    <h2>Изменения</h2>
+    <p>
+      Если политика изменится, новая версия будет опубликована по этому же
+      адресу с новой датой вступления в силу. Существенные изменения будут
+      отражены в описании приложения в магазине или в примечаниях к выпуску, где
+      это требуется.
+    </p>
+
+    <h2>Контакты</h2>
+    <p>
+      Вопросы о приватности можно задать в публичном трекере задач:
+      <strong>github.com/mistourr-app/a-quiet-sudoku/issues</strong>.
+      Пожалуйста, не публикуйте в открытых задачах чувствительную личную
+      информацию.
+    </p>
+
+    <p class="note">
+      Эта страница — обычный статический документ. Она не использует cookies,
+      аналитику, внешние шрифты и скрипты.
+    </p>
+
+    <a class="back" id="back" href="./">← Назад в A Quiet Sudoku</a>
+  </main>
+  <script>
+    // Keep the exact previous URL when returning from the privacy page.
+    // The Android shell loads index.html?shell=android and must keep that
+    // query so it does not register a service worker inside the APK.
+    (function () {
+      var back = document.getElementById('back');
+      if (!back || history.length < 2) return;
+      back.addEventListener('click', function (event) {
+        event.preventDefault();
+        history.back();
+      });
+    })();
+  </script>
+</body>
+</html>

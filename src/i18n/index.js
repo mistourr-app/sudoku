@@ -39,6 +39,16 @@ export function getLocale() {
 
 export { BRAND };
 
+/**
+ * URL of the public privacy page for a locale. English stays the primary page
+ * (`privacy.html`); Russian points at the translated copy (`privacy.ru.html`).
+ * @param {string} [locale]
+ */
+export function privacyUrl(locale = activeLocale) {
+  const brand = DICTIONARIES[normalizeLocale(locale)].brand;
+  return (brand && brand.privacyUrl) || BRAND.privacyUrl;
+}
+
 function resolve(object, path) {
   if (!object || !path) return undefined;
   const parts = String(path).split('.');
