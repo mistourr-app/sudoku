@@ -1,4 +1,4 @@
-/** Six 44 px tools above the digit pad. */
+/** Six tools above the digit pad, 44 px minimum targets. */
 
 import { createElement, createIcon } from './icons.js';
 

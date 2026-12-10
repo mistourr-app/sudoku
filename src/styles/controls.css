@@ -7,9 +7,16 @@
   align-items: center;
   justify-content: center;
   gap: var(--ds-space-2);
+  /* Fill the dock so the six tools can take the slack instead of squeezing
+     their 10 px labels into a fixed 44 px column. */
+  width: 100%;
 }
 
-@media (max-width: 359px) {
+/* RU labels such as "Повторить" (52.7 px) and "Подсказка" (52.9 px) are wider
+   than the 44 px tool at the 10 px floor. Between 360 and 389 px a 4 px gap
+   leaves 52-56 px per slot, which fits them; below 360 px the dock reflows to
+   three columns (see the 359 px block). */
+@media (max-width: 389px) {
   .toolbar {
     gap: var(--ds-space-1);
   }
@@ -21,11 +28,15 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: var(--ds-layout-tool);
-  height: var(--ds-layout-tool);
+  /* Grow into the dock slack, never below the 44 px tap floor, and stay
+     compact on wide screens. */
+  flex: 1 1 var(--ds-layout-tool);
+  width: auto;
+  max-width: 56px;
+  height: auto;
   min-width: var(--ds-layout-tap-min);
   min-height: var(--ds-layout-tap-min);
-  padding: 0;
+  padding: 2px 0;
   border: var(--ds-stroke-hair) solid transparent;
   background: transparent;
   color: var(--ds-text-muted);
@@ -41,11 +52,19 @@
 }
 
 .tool__label {
+  max-width: 100%;
   font-family: var(--ds-font-family-ui);
   font-size: var(--ds-font-size-xs);
   font-weight: var(--ds-font-weight-medium);
-  line-height: var(--ds-font-line-heading);
-  letter-spacing: var(--ds-font-tracking-normal);
+  line-height: 1.1;
+  /* Keep the 10 px floor; tighten 0.3 px per character so the longest RU
+     tool labels fit a 52 px slot on 360 px screens. */
+  letter-spacing: -0.03em;
+  text-align: center;
+  /* Containment fallback for longer translations or a fallback font: wrap
+     inside the slot rather than spilling into its neighbours. */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .tool.is-active {
@@ -188,28 +207,28 @@
   .screen--game {
     --ds-layout-key-w: calc(var(--ds-space-8) - 14px);
   }
+
+  /* Six 44 px tools plus gaps no longer share one row: reflow the dock into
+     three columns, two rows. Every cell stays at or above the 44 px tap floor
+     and the RU labels fit on one line inside their slot. */
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(var(--ds-layout-tap-min), 1fr));
+    gap: var(--ds-space-1);
+  }
+
+  .toolbar .tool {
+    max-width: none;
+  }
 }
 
 /* 280 px: the 50 px key token overflows the 256 px column by 26 px, so let
-   the keys follow the available width instead (44 px floor in .key). Six
-   44 px tools also no longer fit below 308 px: the redundant toolbar Pause
-   is dropped there and the appbar keeps a Pause control. */
+   the keys follow the available width instead (44 px floor in .key). */
 @media (max-width: 307px) {
   .screen--game {
     --ds-layout-key-w: calc(
       (100vw - (2 * var(--ds-layout-page-pad)) - (4 * var(--ds-layout-key-gap))) / 5
     );
-  }
-
-  .toolbar {
-    width: 100%;
-    gap: 0;
-  }
-
-  .toolbar .tool {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
   }
 }
 
