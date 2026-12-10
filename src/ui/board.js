@@ -4,13 +4,24 @@
  */
 
 import { createElement } from './icons.js';
+import { getLocale } from '../i18n/index.js';
 import { isReducedMotion, restartClass } from './motion.js';
 
 const SIZE = 9;
 const CELLS = 81;
 
 export function createBoardView({ mount, t, onSelect }) {
-  const notesList = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
+  let notesList = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
+  let notesLocale = 'en';
+
+  function notesFormatter() {
+    const locale = getLocale();
+    if (locale !== notesLocale) {
+      notesLocale = locale;
+      notesList = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' });
+    }
+    return notesList;
+  }
   const cells = new Array(CELLS);
   const valueNodes = new Array(CELLS);
   const noteGroups = new Array(CELLS);
@@ -194,13 +205,18 @@ export function createBoardView({ mount, t, onSelect }) {
       for (let digit = 1; digit <= 9; digit += 1) {
         if (mask & (1 << digit)) digits.push(String(digit));
       }
-      if (digits.length) parts.push(t('aria.notes', { notes: notesList.format(digits) }));
+      if (digits.length) parts.push(t('aria.notes', { notes: notesFormatter().format(digits) }));
     }
     if (conflict) parts.push(t('aria.conflict'));
     return parts.join(', ');
   }
 
+  let lastState = null;
+  let lastView = {};
+
   function update(state, view = {}) {
+    lastState = state;
+    lastView = view;
     const game = state?.game;
     const settings = state?.settings || {};
     const boardState = game?.board;
@@ -353,5 +369,11 @@ export function createBoardView({ mount, t, onSelect }) {
     mount.replaceChildren();
   }
 
-  return { update, focusCell, focusSelected, getCell, destroy, board };
+  /** Re-read the board's static help text, then repaint aria labels. */
+  function refresh() {
+    help.textContent = t('game.boardHelp');
+    if (lastState) update(lastState, lastView);
+  }
+
+  return { update, refresh, focusCell, focusSelected, getCell, destroy, board };
 }

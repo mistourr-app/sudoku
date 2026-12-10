@@ -102,7 +102,8 @@ export function cloneSettings(value = DEFAULT_SETTINGS) {
     haptics:
       typeof value.haptics === 'boolean' ? value.haptics : DEFAULT_SETTINGS.haptics,
     volume: normalizeVolume(value.volume, DEFAULT_SETTINGS.volume),
-    locale: 'en',
+    // Enum, not a free string: old saves predate the field and land on 'en'.
+    locale: value.locale === 'ru' ? 'ru' : DEFAULT_SETTINGS.locale,
     lastDifficulty: DIFFICULTIES.includes(value.lastDifficulty)
       ? value.lastDifficulty
       : DEFAULT_SETTINGS.lastDifficulty,

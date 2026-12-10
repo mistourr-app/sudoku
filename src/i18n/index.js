@@ -1,16 +1,35 @@
-import en, { BRAND } from './en.js';
+/**
+ * Locale registry, lookup and formatting.
+ *
+ * English is the source locale and the fallback: a key that exists in `en` but
+ * not in the active dictionary still renders English instead of a raw key.
+ * Russian ships as the second full dictionary (`ru.js`).
+ */
 
-let dictionary = en;
-let activeLocale = 'en';
+import en, { BRAND } from './en.js';
+import ru from './ru.js';
+
+export const LOCALES = Object.freeze(['en', 'ru']);
+export const DEFAULT_LOCALE = 'en';
+
+const DICTIONARIES = Object.freeze({ en, ru });
+
+let activeLocale = DEFAULT_LOCALE;
+let dictionary = DICTIONARIES[activeLocale];
+
+/** Anything that is not a known locale falls back to English. */
+export function normalizeLocale(locale) {
+  return locale === 'ru' ? 'ru' : 'en';
+}
 
 /**
- * Initialise the UI dictionary. English is the only MVP locale; the signature is
- * intentionally the same as the future RU loader.
+ * Select the UI dictionary. Safe to call more than once; switching locale does
+ * not touch the game state, the caller re-renders the views afterwards.
  * @param {string} locale
  */
-export function initI18n(locale = 'en') {
-  activeLocale = 'en';
-  dictionary = en;
+export function initI18n(locale = DEFAULT_LOCALE) {
+  activeLocale = normalizeLocale(locale);
+  dictionary = DICTIONARIES[activeLocale];
   return activeLocale;
 }
 
@@ -40,19 +59,52 @@ function interpolate(template, params) {
 }
 
 /**
- * Translate a dotted key. Missing keys return the key itself so a missing string
- * is obvious in QA instead of silently becoming an empty label.
+ * Translate a dotted key. The active dictionary wins, English is the fallback;
+ * a key missing everywhere returns itself so QA sees the gap instead of ''.
  * @param {string} key
  * @param {Record<string, unknown>} [params]
  */
 export function t(key, params = {}) {
   const value = resolve(dictionary, key);
   if (typeof value === 'string') return interpolate(value, params);
+  if (activeLocale !== DEFAULT_LOCALE) {
+    const fallback = resolve(DICTIONARIES[DEFAULT_LOCALE], key);
+    if (typeof fallback === 'string') return interpolate(fallback, params);
+  }
   return String(key);
 }
 
-export function hasTranslation(key) {
-  return typeof resolve(dictionary, key) === 'string';
+/** True when `key` resolves to a string in the current (or given) locale. */
+export function hasTranslation(key, locale = activeLocale) {
+  return typeof resolve(DICTIONARIES[normalizeLocale(locale)], key) === 'string';
+}
+
+/**
+ * Choose a plural form for `count` in the active locale.
+ *
+ * Russian needs three forms (1 подсказка / 2 подсказки / 5 подсказок, with the
+ * 11–14 exception); English only distinguishes one/other, so `few` is unused
+ * there. `{count}` and any passed params are interpolated into the chosen text.
+ *
+ * @param {number} count
+ * @param {string} one
+ * @param {string} few
+ * @param {string} many
+ * @param {Record<string, unknown>} [params]
+ */
+export function plural(count, one, few, many, params = {}) {
+  const n = Math.abs(Math.trunc(Number(count) || 0));
+  let chosen;
+  if (activeLocale === 'ru') {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) chosen = one;
+    else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) chosen = few;
+    else chosen = many;
+  } else {
+    chosen = n === 1 ? one : many;
+  }
+  return interpolate(chosen, { count: n, ...params });
 }
 
 const TECHNIQUE_ALIASES = {
@@ -89,7 +141,7 @@ const TECHNIQUE_KEYS = {
 
 /**
  * Turn an engine hint's sayKey into a title and body. The engine only provides
- * keys and parameters; all English copy stays here.
+ * keys and parameters; all copy stays in the dictionaries.
  * @param {string | undefined} sayKey
  * @param {Record<string, unknown>} [params]
  * @returns {{title: string, text: string}}
@@ -107,11 +159,15 @@ export function hintCopy(sayKey, params = {}) {
   }
 
   const tableKey = TECHNIQUE_ALIASES[normal] || TECHNIQUE_KEYS[normal];
-  const technique = tableKey ? dictionary.hint.techniques[tableKey] : null;
-  if (technique) {
+  const technique = tableKey ? resolve(dictionary, `hint.techniques.${tableKey}`) : null;
+  const fallbackTechnique = tableKey
+    ? resolve(DICTIONARIES[DEFAULT_LOCALE], `hint.techniques.${tableKey}`)
+    : null;
+  const copy = technique || fallbackTechnique;
+  if (copy) {
     return {
-      title: interpolate(technique.title, params),
-      text: interpolate(technique.text, params),
+      title: interpolate(copy.title, params),
+      text: interpolate(copy.text, params),
     };
   }
 
@@ -134,10 +190,11 @@ export function formatDuration(ms) {
   return `${pad(Math.floor(total / 60))}:${pad(seconds)}`;
 }
 
-export function formatDate(epochMs, locale = 'en') {
+/** Locale-aware short date; follows the active UI locale by default. */
+export function formatDate(epochMs, locale = activeLocale) {
   if (!epochMs) return '—';
   try {
-    return new Intl.DateTimeFormat(locale, {
+    return new Intl.DateTimeFormat(locale || DEFAULT_LOCALE, {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

@@ -96,20 +96,24 @@ export function createHintView({ mount, onApply, onDismiss }) {
   const text = createElement('p', { class: 'hint__text', id: 'hint-text' });
   const copy = createElement('div', { class: 'hint__copy' }, [where, text]);
   const body = createElement('div', { class: 'hint__body' }, [figure, copy]);
+  const legendItems = [
+    ['mark--candidate', 'hint.legendCandidate'],
+    ['mark--fit', 'hint.legendOnlyFit'],
+    ['mark--fixed', 'hint.legendFixed'],
+  ].map(([mark, key]) => {
+    const text = createElement('span', { text: t(key) });
+    const item = createElement('li', {}, [
+      createElement('span', { class: `hint__mark ${mark}` }),
+      text,
+    ]);
+    return { item, text, key };
+  });
   const legend = createElement(
     'ul',
     { class: 'hint__legend', 'aria-hidden': 'true', hidden: true },
-    [
-      ['mark--candidate', 'hint.legendCandidate'],
-      ['mark--fit', 'hint.legendOnlyFit'],
-      ['mark--fixed', 'hint.legendFixed'],
-    ].map(([mark, key]) =>
-      createElement('li', {}, [
-        createElement('span', { class: `hint__mark ${mark}` }),
-        createElement('span', { text: t(key) }),
-      ]),
-    ),
+    legendItems.map((entry) => entry.item),
   );
+  const kicker = createElement('span', { class: 'hint__kicker', text: t('hint.panelTitle') });
   const note = createElement('p', { class: 'hint__note', text: t('hint.note') });
   const apply = createElement('button', {
     type: 'button',
@@ -135,7 +139,7 @@ export function createHintView({ mount, onApply, onDismiss }) {
     },
     [
       createElement('div', { class: 'ds-dialog__header hint__head' }, [
-        createElement('span', { class: 'hint__kicker', text: t('hint.panelTitle') }),
+        kicker,
         counter,
       ]),
       title,
@@ -150,7 +154,12 @@ export function createHintView({ mount, onApply, onDismiss }) {
   apply.addEventListener('click', () => onApply?.());
   dismiss.addEventListener('click', () => onDismiss?.());
 
+  let lastState = null;
+  let lastView = {};
+
   function update(state, view = {}) {
+    lastState = state;
+    lastView = view;
     const hint = view.hint || state?.hint || null;
     const visible = Boolean(hint) && !view.dismissed;
     panel.hidden = !visible;
@@ -200,5 +209,15 @@ export function createHintView({ mount, onApply, onDismiss }) {
     apply.disabled = !canApply;
   }
 
-  return { update };
+  /** Re-read every static label from the active dictionary, then re-apply. */
+  function refresh() {
+    kicker.textContent = t('hint.panelTitle');
+    note.textContent = t('hint.note');
+    apply.textContent = t('hint.place');
+    dismiss.textContent = t('hint.dismiss');
+    for (const entry of legendItems) entry.text.textContent = t(entry.key);
+    if (lastState) update(lastState, lastView);
+  }
+
+  return { update, refresh };
 }

@@ -116,6 +116,8 @@ export function createPauseView({
   dialog.setAttribute('aria-describedby', 'pause-body');
 
   let opener = null;
+  let lastState = null;
+  let lastView = {};
 
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
@@ -124,6 +126,8 @@ export function createPauseView({
   });
 
   function update(state, view = {}) {
+    lastState = state;
+    lastView = view;
     const model = pauseModel(state, view);
     title.textContent = model.title;
     meta.textContent = model.meta;
@@ -154,8 +158,20 @@ export function createPauseView({
     }
   }
 
+  /** Re-read every static label from the active dictionary, then re-apply. */
+  function refresh() {
+    resume.textContent = t('pause.resume');
+    restart.textContent = t('pause.restart');
+    home.textContent = t('pause.home');
+    stats.textContent = t('pause.statistics');
+    settings.textContent = t('pause.settings');
+    howToPlay.textContent = t('pause.howToPlay');
+    if (lastState) update(lastState, lastView);
+  }
+
   return {
     update,
+    refresh,
     open,
     close,
     isOpen: () => dialog.open,

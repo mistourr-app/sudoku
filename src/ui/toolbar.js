@@ -13,6 +13,7 @@ const TOOLS = [
 
 export function createToolbarView({ mount, t, onToggleNotes, onUndo, onRedo, onHint, onErase, onPause }) {
   const buttons = new Map();
+  const labels = new Map();
   const root = createElement('div', {
     class: 'toolbar',
     role: 'group',
@@ -43,9 +44,21 @@ export function createToolbarView({ mount, t, onToggleNotes, onUndo, onRedo, onH
     button.addEventListener('click', () => handlers[tool.key]?.());
     root.append(button);
     buttons.set(tool.key, button);
+    labels.set(tool.key, label);
   }
 
   mount.replaceChildren(root);
+
+  /** Re-read every static label from the active dictionary. */
+  function refresh() {
+    root.setAttribute('aria-label', t('tools.group'));
+    for (const tool of TOOLS) {
+      const label = labels.get(tool.key);
+      const button = buttons.get(tool.key);
+      if (label) label.textContent = t(tool.label);
+      if (button) button.setAttribute('aria-label', t(tool.label));
+    }
+  }
 
   function update(state, view = {}) {
     const game = state?.game;
@@ -90,7 +103,8 @@ export function createToolbarView({ mount, t, onToggleNotes, onUndo, onRedo, onH
   function destroy() {
     mount.replaceChildren();
     buttons.clear();
+    labels.clear();
   }
 
-  return { update, destroy, root };
+  return { update, refresh, destroy, root };
 }

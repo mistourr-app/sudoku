@@ -58,9 +58,14 @@ export function createSheet({ dialog }) {
     if (dialog.open) dialog.close();
   }
 
+  function refresh() {
+    closeButton.setAttribute('aria-label', t('dialogs.close'));
+  }
+
   return {
     open,
     close,
+    refresh,
     updateContent,
     isOpen: () => dialog.open,
     get name() {

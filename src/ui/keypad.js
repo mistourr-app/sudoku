@@ -93,10 +93,15 @@ export function createKeypadView({ mount, t, onDigit }) {
     hasCounts = true;
   }
 
+  function refresh() {
+    root.setAttribute('aria-label', t('keypad.group'));
+    digits.setAttribute('aria-label', t('keypad.digitsGroup'));
+  }
+
   function destroy() {
     mount.replaceChildren();
     keys.clear();
   }
 
-  return { update, destroy, root };
+  return { update, refresh, destroy, root };
 }

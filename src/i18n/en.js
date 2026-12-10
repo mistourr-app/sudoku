@@ -224,8 +224,11 @@ export const en = {
     paceFirstClean: 'first clean · {time}',
     paceNoBest: 'no clean time yet',
     hintMap: 'Hint map',
-    hintMapOne: '1 hint',
-    hintMapCount: '{count} hints',
+    hintMapForms: {
+      one: '{count} hint',
+      few: '{count} hints',
+      many: '{count} hints',
+    },
     hintMapPartial: '{placed} placed · {used} used',
     hintMapAria: 'Hint map. {count} hints placed at {cells}.',
     newPuzzle: 'New puzzle',
@@ -236,6 +239,9 @@ export const en = {
   settings: {
     title: 'Settings',
     close: 'Close',
+    language: 'Language',
+    localeEnglish: 'English',
+    localeRussian: 'Русский',
     appearance: 'Appearance',
     theme: 'Theme',
     themeSystem: 'System',

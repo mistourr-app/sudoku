@@ -84,6 +84,7 @@ export function createHomeView({
   onRetry,
 }) {
   const difficultyButtons = new Map();
+  const difficultyLabels = new Map();
   const retryButton = createElement('button', {
     type: 'button',
     class: 'ds-button ds-button--ghost ds-button--sm',
@@ -157,6 +158,7 @@ export function createHomeView({
     button.addEventListener('click', () => onDifficulty?.(difficulty));
     list.append(button);
     difficultyButtons.set(difficulty, button);
+    difficultyLabels.set(difficulty, label);
   });
 
   const pending = createElement('div', {
@@ -204,10 +206,11 @@ export function createHomeView({
     howToPlayButton,
   ]);
 
+  const tagline = createElement('p', { class: 'ds-home__tagline', text: t('home.tagline') });
   const brand = createElement('header', { class: 'ds-home__brand' }, [
     createElement('p', { class: 'ds-home__kicker', text: BRAND.wordmarkA }),
     wordmark,
-    createElement('p', { class: 'ds-home__tagline', text: t('home.tagline') }),
+    tagline,
   ]);
 
   const actionBlock = createElement('div', { class: 'ds-home__actions' }, [
@@ -229,7 +232,12 @@ export function createHomeView({
     ]),
   );
 
+  let lastState = null;
+  let lastView = {};
+
   function update(state, view = {}) {
+    lastState = state;
+    lastView = view;
     const model = homeModel(state, view);
 
     continueRow.hidden = !model.saved;
@@ -260,5 +268,29 @@ export function createHomeView({
     retryButton.hidden = !model.error;
   }
 
-  return { update };
+  /** Re-read every static label from the active dictionary, then re-apply. */
+  function refresh() {
+    continueLabel.textContent = t('home.continue');
+    list.setAttribute('aria-label', t('home.chooseDifficulty'));
+    tagline.textContent = t('home.tagline');
+    retryButton.textContent = t('errors.retry');
+    statsButton.textContent = t('home.statistics');
+    settingsButton.textContent = t('home.settings');
+    howToPlayButton.textContent = t('home.howToPlay');
+    DIFFICULTIES.forEach((difficulty, position) => {
+      const index = homeIndex(position + 1);
+      const label = difficultyLabels.get(difficulty);
+      const button = difficultyButtons.get(difficulty);
+      if (label) label.textContent = t(`difficulties.${difficulty}`);
+      if (button) {
+        button.setAttribute(
+          'aria-label',
+          t('home.startAria', { number: index, difficulty: t(`difficulties.${difficulty}`) }),
+        );
+      }
+    });
+    if (lastState) update(lastState, lastView);
+  }
+
+  return { update, refresh };
 }

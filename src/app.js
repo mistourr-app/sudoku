@@ -20,7 +20,7 @@ import {
   saveGame,
   clearGame,
 } from './storage/schema.js';
-import { BRAND, formatDuration, hintCopy, initI18n, t } from './i18n/index.js';
+import { BRAND, formatDuration, getLocale, hintCopy, initI18n, t } from './i18n/index.js';
 import { createHomeView } from './ui/home.js';
 import { createBoardView } from './ui/board.js';
 import { createKeypadView } from './ui/keypad.js';
@@ -50,6 +50,19 @@ import { createGeneratorClient, CancelledError } from './worker/client.js';
 
 const MAX_HINTS = 3;
 const GENERATION_BUDGET_MS = 2500;
+
+/**
+ * QA escape hatch: `?lang=ru` (or `?lang=en`) overrides the stored locale for
+ * this load and is written back through the normal settings autosave.
+ */
+function localeFromUrl() {
+  try {
+    const value = new URLSearchParams(location.search).get('lang');
+    return value === 'ru' || value === 'en' ? value : null;
+  } catch {
+    return null;
+  }
+}
 
 function mark(name) {
   try {
@@ -312,12 +325,16 @@ export async function createApp({
   let initialSettings = previewState?.settings ? cloneSettings(previewState.settings) : cloneSettings(DEFAULT_SETTINGS);
   let initialStats = previewState?.stats ? cloneStats(previewState.stats) : cloneStats(DEFAULT_STATS);
   let initialState;
+  const urlLocale = localeFromUrl();
+  if (urlLocale) initialSettings = { ...initialSettings, locale: urlLocale };
 
   if (preview) {
+    previewState.settings = { ...(previewState.settings || DEFAULT_SETTINGS), locale: initialSettings.locale };
     initialState = previewState;
   } else {
     storage = createStorage();
     initialSettings = loadSettings(storage);
+    if (urlLocale) initialSettings = { ...initialSettings, locale: urlLocale };
     initialStats = loadStats(storage);
     savedGame = loadGame(storage);
     initialState = engine.createInitialState({
@@ -326,6 +343,9 @@ export async function createApp({
       now: Date.now(),
     });
   }
+
+  // The dictionary must be active before any view below captures its copy.
+  initI18n(initialSettings.locale);
 
   let workerClient = null;
   let route = initialRoute || 'home';
@@ -907,6 +927,9 @@ export async function createApp({
     html.dataset.theme = resolved === 'dark' ? 'dark' : 'light';
     html.style.colorScheme = resolved === 'dark' ? 'dark' : 'light';
     html.dataset.digitSize = settings?.digitSize || 'm';
+    const locale = settings?.locale === 'ru' ? 'ru' : 'en';
+    if (getLocale() !== locale) initI18n(locale);
+    html.lang = locale;
     const themeColor = resolved === 'dark' ? '#1C1B18' : '#F3EFE4';
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
       meta.setAttribute('content', themeColor);
@@ -1591,9 +1614,42 @@ export async function createApp({
     requestAnimationFrame(() => focusBoard());
   }
 
+  function refreshLocale() {
+    const locale = getLocale();
+    document.documentElement.lang = locale;
+    document.title = t('meta.title');
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.setAttribute('content', t('meta.description'));
+
+    homeView.refresh?.();
+    boardView.refresh?.();
+    keypadView.refresh?.();
+    toolbarView.refresh?.();
+    hintView.refresh?.();
+    resultView.refresh?.();
+    pauseView.refresh?.();
+    settingsView.refresh?.();
+    statsView.refresh?.();
+    sheet.refresh?.();
+
+    if (els.brand) els.brand.textContent = BRAND.shortName;
+    if (els.retry) els.retry.textContent = t('errors.retry');
+    if (els.timerLabel) els.timerLabel.textContent = t('game.time');
+
+    // The settings sheet stays open across a language switch: retranslate its
+    // chrome too, then let the next render repaint the rows.
+    if (sheetName === 'settings') {
+      sheet.title.textContent = t('settings.title');
+      const closeButton = sheet.footer.querySelector('button');
+      if (closeButton) closeButton.textContent = t('settings.close');
+    }
+  }
+
   function handleSettingChange(key, value) {
+    const previousLocale = getLocale();
     store.dispatch(A.setSetting(key, value));
     applySettings(store.getState().settings || DEFAULT_SETTINGS);
+    if (key === 'locale' && getLocale() !== previousLocale) refreshLocale();
     if ((key === 'sound' || key === 'music') && value === true) unlockAudio();
     render(store.getState(), store.getState());
   }

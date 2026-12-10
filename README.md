@@ -1,4 +1,4 @@
-# A Quiet Sudoku
+﻿# A Quiet Sudoku
 
 A quiet sudoku for the phone. Free, no ads, no accounts, no analytics.
 Static web app; works offline after the first load.
@@ -8,8 +8,8 @@ Static web app; works offline after the first load.
 GitHub Pages URL: `https://mistourr-app.github.io/a-quiet-sudoku/`
 
 - Version: 1.0.0
-- Build: 4a33b916f2
-- Design system: Quiet Grid 0.4.7
+- Build: 77cfdfa9a4
+- Design system: Quiet Grid 0.4.8 (EN/RU)
 
 ## Run locally
 
@@ -27,3 +27,4 @@ python -m http.server 8080
 
 This repository contains only the production build (`dist` contents), not the
 studio workspace or the paused project.
+

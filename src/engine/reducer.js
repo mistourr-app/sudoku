@@ -513,7 +513,7 @@ export function reducer(state, action) {
         music: (v) => typeof v === 'boolean',
         haptics: (v) => typeof v === 'boolean',
         volume: (v) => Number.isInteger(v) && v >= 0 && v <= 100,
-        locale: (v) => v === 'en',
+        locale: (v) => v === 'en' || v === 'ru',
         lastDifficulty: (v) => DIFFICULTIES.includes(v),
       };
       if (!validators[key] || !validators[key](value)) return state;

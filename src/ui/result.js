@@ -1,6 +1,6 @@
 /** Result card in the lower zone; the solved board stays visible. */
 
-import { BRAND, formatDuration, t } from '../i18n/index.js';
+import { formatDuration, plural, t } from '../i18n/index.js';
 import { createElement } from './icons.js';
 
 const CELLS = 81;
@@ -117,19 +117,24 @@ export function createResultView({ dialog, onNewPuzzle, onMenu }) {
   const difficultyValue = createElement('dd', { class: 'ds-result__value ds-result__value--word' });
   const hintsValue = createElement('dd', { class: 'ds-result__value' });
 
-  const stat = (labelKey, value, className = '') =>
-    createElement('div', { class: `ds-result__stat ${className}`.trim() }, [
-      createElement('dt', { class: 'ds-result__label', text: t(labelKey) }),
+  const statLabels = new Map();
+  const stat = (labelKey, value, className = '') => {
+    const label = createElement('dt', { class: 'ds-result__label', text: t(labelKey) });
+    statLabels.set(labelKey, label);
+    return createElement('div', { class: `ds-result__stat ${className}`.trim() }, [
+      label,
       value,
     ]);
+  };
 
   const paceNote = createElement('span', { class: 'result__pace-note' });
   const paceGraphMount = createElement('div', { class: 'result__pace-graph' });
+  const paceLabel = createElement('span', {
+    class: 'result__micro-label',
+    text: t('result.pace'),
+  });
   const pace = createElement('div', { class: 'result__pace' }, [
-    createElement('span', {
-      class: 'result__micro-label',
-      text: t('result.pace'),
-    }),
+    paceLabel,
     paceGraphMount,
     paceNote,
   ]);
@@ -145,11 +150,12 @@ export function createResultView({ dialog, onNewPuzzle, onMenu }) {
     mapGrid.append(cell);
   }
   const mapCount = createElement('span', { class: 'result__map-count' });
+  const mapLabel = createElement('span', {
+    class: 'result__micro-label',
+    text: t('result.hintMap'),
+  });
   const map = createElement('div', { class: 'result__map' }, [
-    createElement('span', {
-      class: 'result__micro-label',
-      text: t('result.hintMap'),
-    }),
+    mapLabel,
     createElement('div', { class: 'result__map-row' }, [mapGrid, mapCount]),
   ]);
 
@@ -180,13 +186,14 @@ export function createResultView({ dialog, onNewPuzzle, onMenu }) {
     onMenu?.();
   });
 
+  const line = createElement('p', { class: 'ds-result__line', text: t('result.line') });
   const card = createElement(
     'section',
     { class: 'ds-result', 'aria-labelledby': 'result-title' },
     [
       createElement('span', { class: 'ds-result__rule', 'aria-hidden': 'true' }),
       title,
-      createElement('p', { class: 'ds-result__line', text: BRAND.line }),
+      line,
       newBest,
       createElement('dl', { class: 'ds-result__stats' }, [
         stat('result.time', timeValue),
@@ -220,7 +227,12 @@ export function createResultView({ dialog, onNewPuzzle, onMenu }) {
     if (dialog.open) dialog.close();
   }
 
+  let lastState = null;
+  let lastView = {};
+
   function update(state, view = {}) {
+    lastState = state;
+    lastView = view;
     const game = state?.game;
     const completed = game?.phase === 'completed';
     const visible = completed && !view.pending && view.visible !== false;
@@ -313,10 +325,13 @@ export function createResultView({ dialog, onNewPuzzle, onMenu }) {
       }
       if (hints > placed) {
         mapCount.textContent = t('result.hintMapPartial', { placed, used: hints });
-      } else if (placed === 1) {
-        mapCount.textContent = t('result.hintMapOne');
       } else {
-        mapCount.textContent = t('result.hintMapCount', { count: placed });
+        mapCount.textContent = plural(
+          placed,
+          t('result.hintMapForms.one'),
+          t('result.hintMapForms.few'),
+          t('result.hintMapForms.many'),
+        );
       }
       const coordinates = hintCells
         .map((index) => {
@@ -344,9 +359,22 @@ export function createResultView({ dialog, onNewPuzzle, onMenu }) {
     if (!dialog.open) dialog.showModal();
   }
 
+  /** Re-read every static label from the active dictionary, then re-apply. */
+  function refresh() {
+    title.textContent = t('result.title');
+    sheetTitle.textContent = t('result.sheetTitle');
+    line.textContent = t('result.line');
+    for (const [key, node] of statLabels) node.textContent = t(key);
+    paceLabel.textContent = t('result.pace');
+    mapLabel.textContent = t('result.hintMap');
+    newButton.textContent = t('result.newPuzzle');
+    menuButton.textContent = t('result.menu');
+    if (lastState) update(lastState, lastView);
+  }
+
   function focusTitle() {
     if (dialog.open) title.focus({ preventScroll: true });
   }
 
-  return { update, focusTitle, card, dialog };
+  return { update, refresh, focusTitle, card, dialog };
 }

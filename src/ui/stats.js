@@ -6,53 +6,62 @@ import { createElement } from './icons.js';
 const DIFFICULTIES = ['easy', 'medium', 'hard', 'expert'];
 
 export function createStatsView({ mount }) {
-  const rows = new Map();
-  const empty = createElement('p', { class: 'stats__empty', hidden: true }, [
-    createElement('strong', { text: t('stats.noSolves') }),
-    createElement('span', { text: t('stats.noSolvesBody') }),
-  ]);
-  const last = createElement('p', { class: 'stats__last', hidden: true });
+  let rows = new Map();
+  let empty = null;
+  let last = null;
 
-  const tbody = createElement('tbody');
-  for (const difficulty of DIFFICULTIES) {
-    const started = createElement('td', { class: 'stats__num' });
-    const solved = createElement('td', { class: 'stats__num' });
-    const best = createElement('td', { class: 'stats__num stats__best' });
-    const row = createElement('tr', {}, [
-      createElement('th', {
-        scope: 'row',
-        class: 'stats__diff',
-        text: t(`difficulties.${difficulty}`),
-      }),
-      started,
-      solved,
-      best,
+  /** Build the table from the active dictionary; refresh() re-runs it. */
+  function build() {
+    rows = new Map();
+    empty = createElement('p', { class: 'stats__empty', hidden: true }, [
+      createElement('strong', { text: t('stats.noSolves') }),
+      createElement('span', { text: t('stats.noSolvesBody') }),
     ]);
-    tbody.append(row);
-    rows.set(difficulty, { started, solved, best });
+    last = createElement('p', { class: 'stats__last', hidden: true });
+
+    const tbody = createElement('tbody');
+    for (const difficulty of DIFFICULTIES) {
+      const started = createElement('td', { class: 'stats__num' });
+      const solved = createElement('td', { class: 'stats__num' });
+      const best = createElement('td', { class: 'stats__num stats__best' });
+      const row = createElement('tr', {}, [
+        createElement('th', {
+          scope: 'row',
+          class: 'stats__diff',
+          text: t(`difficulties.${difficulty}`),
+        }),
+        started,
+        solved,
+        best,
+      ]);
+      tbody.append(row);
+      rows.set(difficulty, { started, solved, best });
+    }
+
+    const table = createElement('table', { class: 'stats__table' }, [
+      createElement('caption', { class: 'sr-only', text: t('stats.tableAria') }),
+      createElement('thead', {}, [
+        createElement('tr', {}, [
+          createElement('th', { scope: 'col', text: t('result.difficulty') }),
+          createElement('th', { scope: 'col', class: 'stats__num', text: t('stats.started') }),
+          createElement('th', { scope: 'col', class: 'stats__num', text: t('stats.solved') }),
+          createElement('th', { scope: 'col', class: 'stats__num', text: t('stats.best') }),
+        ]),
+      ]),
+      tbody,
+    ]);
+
+    mount.replaceChildren(
+      createElement('div', { class: 'stats' }, [
+        createElement('p', { class: 'ds-dialog__text', text: t('settings.dataLine') }),
+        table,
+        empty,
+        last,
+      ]),
+    );
   }
 
-  const table = createElement('table', { class: 'stats__table' }, [
-    createElement('caption', { class: 'sr-only', text: t('stats.tableAria') }),
-    createElement('thead', {}, [
-      createElement('tr', {}, [
-        createElement('th', { scope: 'col', text: t('result.difficulty') }),
-        createElement('th', { scope: 'col', class: 'stats__num', text: t('stats.started') }),
-        createElement('th', { scope: 'col', class: 'stats__num', text: t('stats.solved') }),
-        createElement('th', { scope: 'col', class: 'stats__num', text: t('stats.best') }),
-      ]),
-    ]),
-    tbody,
-  ]);
-
-  mount.replaceChildren(
-    createElement('div', { class: 'stats' }, [
-      createElement('p', { class: 'ds-dialog__text', text: t('settings.dataLine') }),
-      table,
-      empty,
-      last,
-    ]),
-  );
+  build();
 
   function update(state, view = {}) {
     const stats = view.stats || state?.stats || {};
@@ -82,5 +91,10 @@ export function createStatsView({ mount }) {
     }
   }
 
-  return { update };
+  /** Re-read every label from the active dictionary (language switch). */
+  function refresh() {
+    build();
+  }
+
+  return { update, refresh };
 }

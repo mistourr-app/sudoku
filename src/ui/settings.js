@@ -18,20 +18,26 @@ const MOTIONS = [
   ['on', 'settings.motionOn'],
   ['off', 'settings.motionOff'],
 ];
+const LOCALES = [
+  ['en', 'settings.localeEnglish'],
+  ['ru', 'settings.localeRussian'],
+];
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
 export function createSettingsView({ mount, onChange, onResetStats }) {
-  const segmentedButtons = [];
-  const toggles = new Map();
-  const helpers = new Map();
+  let segmentedButtons = [];
+  let toggles = new Map();
+  let helpers = new Map();
   let hapticsView = { supported: true, reason: 'api' };
   let volumeInput = null;
   let volumeOutput = null;
   let pendingVolume = null;
   let volumeFrame = 0;
+  let storageLine = null;
+  let resetButton = null;
 
   const section = (titleKey) =>
     createElement('h3', { class: 'ds-section-label', text: t(titleKey) });
@@ -191,92 +197,119 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
     return t('settings.hapticsUnavailable');
   }
 
-  const storageLine = createElement('p', {
-    class: 'ds-status ds-status--wrap ds-status--warning settings__note',
-    hidden: true,
-  });
+  /**
+   * Build the whole sheet from the active dictionary. Called on creation and
+   * again by refresh() when the language changes, so every label is re-read.
+   */
+  function build() {
+    segmentedButtons = [];
+    toggles = new Map();
+    helpers = new Map();
+    volumeInput = null;
+    volumeOutput = null;
 
-  const resetButton = createElement('button', {
-    type: 'button',
-    class: 'ds-button ds-button--ghost ds-button--block settings__reset',
-    text: t('settings.resetStatistics'),
-  });
-  resetButton.addEventListener('click', () => onResetStats?.());
+    const language = createElement('div', { class: 'ds-settings' }, [
+      staticRow(
+        'settings.language',
+        segmented('locale', LOCALES, 'settings.language'),
+        null,
+        'setting-language',
+      ),
+    ]);
 
-  const version = BRAND.version;
-  const build = document.querySelector('meta[name="app-build"]')?.getAttribute('content') || '';
-  const versionText = build && build !== '__BUILD_ID__' ? `${version}+${build}` : version;
+    const appearance = createElement('div', { class: 'ds-settings' }, [
+      staticRow(
+        'settings.theme',
+        segmented('theme', THEMES, 'settings.theme'),
+        'settings.themeHelper',
+        'setting-theme',
+      ),
+      staticRow(
+        'settings.digitSize',
+        segmented('digitSize', SIZES, 'settings.digitSize'),
+        'settings.sizeHelper',
+        'setting-size',
+      ),
+      toggleRow('highlightConflicts', 'settings.highlightConflicts', null, 'setting-conflicts'),
+      toggleRow('highlightSameDigits', 'settings.highlightSame', null, 'setting-same'),
+      staticRow(
+        'settings.reduceMotion',
+        segmented('reduceMotion', MOTIONS, 'settings.reduceMotion'),
+        null,
+        'setting-motion',
+      ),
+      toggleRow('timer', 'settings.timer', 'settings.timerHelper', 'setting-timer'),
+    ]);
 
-  const appearance = createElement('div', { class: 'ds-settings' }, [
-    staticRow(
-      'settings.theme',
-      segmented('theme', THEMES, 'settings.theme'),
-      'settings.themeHelper',
-      'setting-theme',
-    ),
-    staticRow(
-      'settings.digitSize',
-      segmented('digitSize', SIZES, 'settings.digitSize'),
-      'settings.sizeHelper',
-      'setting-size',
-    ),
-    toggleRow('highlightConflicts', 'settings.highlightConflicts', null, 'setting-conflicts'),
-    toggleRow('highlightSameDigits', 'settings.highlightSame', null, 'setting-same'),
-    staticRow(
-      'settings.reduceMotion',
-      segmented('reduceMotion', MOTIONS, 'settings.reduceMotion'),
-      null,
-      'setting-motion',
-    ),
-    toggleRow('timer', 'settings.timer', 'settings.timerHelper', 'setting-timer'),
-  ]);
+    const sound = createElement('div', { class: 'ds-settings' }, [
+      toggleRow('sound', 'settings.sound', 'settings.soundHelper', 'setting-sound'),
+      toggleRow('music', 'settings.ambient', 'settings.ambientHelper', 'setting-ambient'),
+      toggleRow('haptics', 'settings.haptics', 'settings.hapticsHelper', 'setting-haptics'),
+      rangeRow('settings.volume', 'settings.volumeHelper', 'setting-volume'),
+    ]);
 
-  const sound = createElement('div', { class: 'ds-settings' }, [
-    toggleRow('sound', 'settings.sound', 'settings.soundHelper', 'setting-sound'),
-    toggleRow('music', 'settings.ambient', 'settings.ambientHelper', 'setting-ambient'),
-    toggleRow('haptics', 'settings.haptics', 'settings.hapticsHelper', 'setting-haptics'),
-    rangeRow('settings.volume', 'settings.volumeHelper', 'setting-volume'),
-  ]);
+    storageLine = createElement('p', {
+      class: 'ds-status ds-status--wrap ds-status--warning settings__note',
+      hidden: true,
+    });
 
-  const data = createElement('div', { class: 'settings__group' }, [
-    createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.dataLine') }),
-    storageLine,
-    resetButton,
-  ]);
+    resetButton = createElement('button', {
+      type: 'button',
+      class: 'ds-button ds-button--ghost ds-button--block settings__reset',
+      text: t('settings.resetStatistics'),
+    });
+    resetButton.addEventListener('click', () => onResetStats?.());
 
-  const about = createElement('div', { class: 'settings__group' }, [
-    createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.aboutLine') }),
-    createElement('p', { class: 'ds-dialog__text settings__note' }, [
-      createElement('a', {
-        class: 'settings__link',
-        href: BRAND.privacyUrl,
-        text: t('settings.privacy'),
+    const data = createElement('div', { class: 'settings__group' }, [
+      createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.dataLine') }),
+      storageLine,
+      resetButton,
+    ]);
+
+    const version = BRAND.version;
+    const buildId = document.querySelector('meta[name="app-build"]')?.getAttribute('content') || '';
+    const versionText = buildId && buildId !== '__BUILD_ID__' ? `${version}+${buildId}` : version;
+
+    const about = createElement('div', { class: 'settings__group' }, [
+      createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.aboutLine') }),
+      createElement('p', { class: 'ds-dialog__text settings__note' }, [
+        createElement('a', {
+          class: 'settings__link',
+          href: BRAND.privacyUrl,
+          text: t('settings.privacy'),
+        }),
+      ]),
+      createElement('p', {
+        class: 'ds-dialog__text settings__note',
+        text: t('settings.musicCredit'),
       }),
-    ]),
-    createElement('p', {
-      class: 'ds-dialog__text settings__note',
-      text: t('settings.musicCredit'),
-    }),
-    createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.noAccount') }),
-    createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.offline') }),
-    createElement('p', {
-      class: 'ds-dialog__text settings__note',
-      text: `${t('settings.version')} ${versionText}`,
-    }),
-    createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.saved') }),
-  ]);
+      createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.noAccount') }),
+      createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.offline') }),
+      createElement('p', {
+        class: 'ds-dialog__text settings__note',
+        text: `${t('settings.version')} ${versionText}`,
+      }),
+      createElement('p', { class: 'ds-dialog__text settings__note', text: t('settings.saved') }),
+    ]);
 
-  const body = createElement('div', { class: 'settings' }, [
-    createElement('section', { class: 'settings__group' }, [
-      section('settings.appearance'),
-      appearance,
-    ]),
-    createElement('section', { class: 'settings__group' }, [section('settings.sound'), sound]),
-    createElement('section', { class: 'settings__group' }, [section('settings.data'), data]),
-    createElement('section', { class: 'settings__group' }, [section('settings.about'), about]),
-  ]);
+    const body = createElement('div', { class: 'settings' }, [
+      createElement('section', { class: 'settings__group' }, [
+        section('settings.language'),
+        language,
+      ]),
+      createElement('section', { class: 'settings__group' }, [
+        section('settings.appearance'),
+        appearance,
+      ]),
+      createElement('section', { class: 'settings__group' }, [section('settings.sound'), sound]),
+      createElement('section', { class: 'settings__group' }, [section('settings.data'), data]),
+      createElement('section', { class: 'settings__group' }, [section('settings.about'), about]),
+    ]);
 
-  mount.replaceChildren(body);
+    mount.replaceChildren(body);
+  }
+
+  build();
 
   function update(state, view = {}) {
     const settings = state?.settings || {};
@@ -312,5 +345,10 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
     storageLine.textContent = available ? '' : t('settings.storageUnavailable');
   }
 
-  return { update };
+  /** Re-read every label from the active dictionary (language switch). */
+  function refresh() {
+    build();
+  }
+
+  return { update, refresh };
 }

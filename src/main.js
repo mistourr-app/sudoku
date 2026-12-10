@@ -1,10 +1,24 @@
-import { initI18n, t } from './i18n/index.js';
-import en, { BRAND } from './i18n/en.js';
+import { getLocale, initI18n, t } from './i18n/index.js';
+import { BRAND } from './i18n/en.js';
 
-initI18n('en');
-document.title = en.meta.title;
+/** Same precedence as the app: `?lang=` first, then the stored setting. */
+function bootLocale() {
+  try {
+    const param = new URLSearchParams(location.search).get('lang');
+    if (param === 'ru' || param === 'en') return param;
+    const raw = localStorage.getItem('aqs.settings');
+    const data = raw ? JSON.parse(raw).data : null;
+    return data?.locale === 'ru' ? 'ru' : 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+initI18n(bootLocale());
+document.documentElement.lang = getLocale();
+document.title = t('meta.title');
 const description = document.querySelector('meta[name="description"]');
-if (description) description.setAttribute('content', BRAND.description);
+if (description) description.setAttribute('content', t('meta.description'));
 
 const root = document.getElementById('app');
 const bootFallback = document.getElementById('boot-fallback');
@@ -13,7 +27,7 @@ const bootReload = document.getElementById('boot-fallback-reload');
 const bootBrand = document.getElementById('boot-fallback-brand');
 const bootTagline = document.getElementById('boot-fallback-tagline');
 if (bootBrand) bootBrand.textContent = BRAND.wordmark;
-if (bootTagline) bootTagline.textContent = BRAND.tagline;
+if (bootTagline) bootTagline.textContent = t('brand.tagline');
 if (bootReload) bootReload.textContent = t('errors.reload');
 const params = new URLSearchParams(location.search);
 
