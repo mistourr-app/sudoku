@@ -198,9 +198,22 @@ export const en = {
 
   howToPlay: {
     title: 'How to play',
-    body: 'Tap a cell, then a number from the pad. Every row, column, and box needs the digits 1 to 9 exactly once.',
-    notes: 'Notes mode turns numbers into small candidates. Undo, erase, and hints are in the toolbar above the pad.',
-    keys: 'Keyboard: arrow keys move, 1–9 enters a number, N toggles notes, U undoes, R redoes, Backspace erases, H shows a hint, and P pauses.',
+    body: [
+      '<h3>Goal</h3>',
+      '<p>Fill the 9×9 grid so every row, every column and every 3×3 box contains the digits 1 to 9 exactly once. Each puzzle has one solution, and the given numbers cannot be changed. Difficulty is set by the techniques a puzzle needs, not just by the number of empty cells.</p>',
+      '<h3>Entering numbers</h3>',
+      '<p>Tap a cell, then a digit on the pad. Tapping the same digit again erases it; Backspace clears the selected cell. The pad shows how many of each digit are still to be placed. Once all nine are on the board, that key goes quiet.</p>',
+      '<h3>Notes</h3>',
+      '<p>Notes mode turns digits into small candidate marks. A cell can hold several notes. When you place a number, the same note is removed automatically from its row, column and box.</p>',
+      '<h3>Conflicts</h3>',
+      '<p>The game does not block a wrong move: conflicting digits are highlighted and the puzzle continues. A mistake can be corrected or undone. Conflict and same-digit highlighting can be turned off in Settings.</p>',
+      '<h3>Hints</h3>',
+      '<p>Each puzzle gives three hints. A hint explains a logical step — a naked single or a hidden single, for example — and places the correct number. If no logical step exists, the game openly takes the next number from the solution. A puzzle solved with hints does not count toward your best time.</p>',
+      '<h3>Time and pause</h3>',
+      '<p>The clock starts with your first move. Pause hides the board and stops the clock; the puzzle is saved on this device. The timer can be turned off in Settings. Best times count only clean solves, with no hints and the timer on.</p>',
+      '<h3>Keyboard</h3>',
+      '<p>Arrow keys or W A S D move. 1–9 enters a number. N toggles notes, Backspace erases, U undoes, R redoes, H shows a hint, P pauses.</p>',
+    ].join(''),
   },
 
   result: {

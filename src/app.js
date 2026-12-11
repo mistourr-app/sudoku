@@ -1195,11 +1195,8 @@ export async function createApp({
   }
 
   function openHowToPlaySheet() {
-    const content = createElement('div', { class: 'settings__group' }, [
-      createElement('p', { class: 'ds-dialog__text settings__note', text: t('howToPlay.body') }),
-      createElement('p', { class: 'ds-dialog__text settings__note', text: t('howToPlay.notes') }),
-      createElement('p', { class: 'ds-dialog__text settings__note', text: t('howToPlay.keys') }),
-    ]);
+    const content = createElement('div', { class: 'ds-prose' });
+    content.innerHTML = t('howToPlay.body');
     sheetName = 'how-to-play';
     sheet.open({
       name: 'how-to-play',
