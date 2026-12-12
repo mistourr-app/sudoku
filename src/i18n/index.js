@@ -161,8 +161,9 @@ export function hintCopy(sayKey, params = {}) {
   const last = raw.split('.').filter(Boolean).pop() || '';
   const normal = last.toLowerCase().replace(/[^a-z]/g, '');
 
-  if (normal === 'reveal' || normal === 'revealed') {
-    return { title: t('hint.revealTitle'), text: t('hint.reveal', params) };
+  if (normal === 'reveal' || normal === 'revealed' || normal === 'revealselected') {
+    const key = normal === 'revealselected' ? 'hint.revealSelected' : 'hint.reveal';
+    return { title: t('hint.revealTitle'), text: t(key, params) };
   }
   if (normal === 'conflict') {
     return { title: t('hint.panelTitle'), text: t('hint.conflict', params) };

@@ -118,6 +118,43 @@ function placementParams(step) {
   return params;
 }
 
+function techniqueHint(step) {
+  return {
+    kind: 'technique',
+    step,
+    placements: step.placements.map((item) => ({ ...item })),
+    highlights: {
+      cells: step.highlights.cells.slice(),
+      units: step.highlights.units.slice(),
+      digits: step.highlights.digits.slice(),
+    },
+    sayKey: step.sayKey,
+    params: placementParams(step),
+  };
+}
+
+function revealHint(game, index, { selected = false } = {}) {
+  const solution = game?.puzzle?.solution;
+  if (!solution || solution.length !== CELLS) return null;
+  if (!Number.isInteger(index) || index < 0 || index >= CELLS) return null;
+  if (game.board.values[index] !== 0) return null;
+  const digit = typeof solution === 'string' ? Number(solution[index]) : solution[index];
+  if (!Number.isInteger(digit) || digit < 1 || digit > 9) return null;
+  const where = coords(index);
+  return {
+    kind: 'reveal',
+    step: null,
+    placements: [{ index, digit }],
+    highlights: {
+      cells: [index],
+      units: [rowOf(index), 9 + colOf(index), 18 + boxOf(index)],
+      digits: [digit],
+    },
+    sayKey: selected ? 'hint.revealSelected' : 'hint.reveal',
+    params: { row: where.row, col: where.col, digit },
+  };
+}
+
 export function findHint(game) {
   if (!game || !game.board) return null;
   const conflicts = findConflicts(game.board.values);
@@ -132,72 +169,44 @@ export function findHint(game) {
     };
   }
 
+  const selection = Number.isInteger(game.selection) ? game.selection : -1;
+  const selectedEmpty =
+    selection >= 0 &&
+    selection < CELLS &&
+    game.board.values[selection] === 0;
+
+  // A selected empty cell is the hint target, full stop. If it is not a
+  // forced single yet, reveal it from the solution instead of jumping to a
+  // convenient cell elsewhere on the board.
+  if (selectedEmpty) {
+    const state = createCandidateState(game.board.values);
+    let step = findCellPlacement(state, selection);
+    for (let guard = 0; !step && guard < 200; guard += 1) {
+      const candidate = findStep(state);
+      if (!candidate || candidate.placements.length > 0) break;
+      applyStep(state, candidate);
+      step = findCellPlacement(state, selection);
+    }
+    if (step) return techniqueHint(step);
+    return revealHint(game, selection, { selected: true });
+  }
+
   const state = createCandidateState(game.board.values);
-  const preferred = Number.isInteger(game.selection) ? game.selection : -1;
   let step = null;
   for (let guard = 0; guard < 200; guard += 1) {
-    // Selected cell first, then the first logical step on the whole board.
-    if (preferred >= 0) {
-      step = findCellPlacement(state, preferred);
-      if (step) break;
-    }
     step = findStep(state);
     if (!step) break;
     if (step.placements.length > 0) break;
     applyStep(state, step);
   }
+  if (step && step.placements.length > 0) return techniqueHint(step);
 
-  if (step && step.placements.length > 0) {
-    return {
-      kind: 'technique',
-      step,
-      placements: step.placements.map((item) => ({ ...item })),
-      highlights: {
-        cells: step.highlights.cells.slice(),
-        units: step.highlights.units.slice(),
-        digits: step.highlights.digits.slice(),
-      },
-      sayKey: step.sayKey,
-      params: placementParams(step),
-    };
+  for (let index = 0; index < CELLS; index += 1) {
+    if (game.board.values[index] !== 0) continue;
+    const revealed = revealHint(game, index);
+    if (revealed) return revealed;
   }
-
-  const solution = game.puzzle && game.puzzle.solution;
-  if (!solution || solution.length !== CELLS) return null;
-
-  let index = -1;
-  if (
-    Number.isInteger(game.selection) &&
-    game.selection >= 0 &&
-    game.selection < CELLS &&
-    game.board.values[game.selection] === 0
-  ) {
-    index = game.selection;
-  } else {
-    for (let i = 0; i < CELLS; i += 1) {
-      if (game.board.values[i] === 0) {
-        index = i;
-        break;
-      }
-    }
-  }
-  if (index === -1) return null;
-  const digit =
-    typeof solution === 'string' ? Number(solution[index]) : solution[index];
-  if (!Number.isInteger(digit) || digit < 1 || digit > 9) return null;
-  const where = coords(index);
-  return {
-    kind: 'reveal',
-    step: null,
-    placements: [{ index, digit }],
-    highlights: {
-      cells: [index],
-      units: [rowOf(index), 9 + colOf(index), 18 + boxOf(index)],
-      digits: [digit],
-    },
-    sayKey: 'hint.reveal',
-    params: { row: where.row, col: where.col, digit },
-  };
+  return null;
 }
 
 function mergeChange(map, change) {
