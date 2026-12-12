@@ -1085,7 +1085,9 @@ export async function createApp({
     hintView.update(next, {
       hint: view.hint,
       hintCells: view.hintCells,
-      hintsUsed: next.game?.hintsUsed,
+      // The counter names the hint on screen; it is not spent until applied.
+      hintsUsed:
+        (Number(next.game?.hintsUsed) || 0) + (next.hint ? 1 : 0),
       maxHints: MAX_HINTS,
       dismissed: dismissedHint,
     });
@@ -1567,10 +1569,12 @@ export async function createApp({
       announcer.assertive(t('announce.noHints'));
       return;
     }
+    // The store renders inside dispatch. Clear the previous dismissal first so
+    // the new panel is not compared against the hint the player just hid.
+    dismissedHint = null;
     store.dispatch(A.hint());
     const after = store.getState();
     if (after.hint) {
-      dismissedHint = null;
       play('hint');
       const copy = hintCopy(after.hint.sayKey, after.hint.params || {});
       announcer.polite(t('announce.hintShown', { title: copy.title, text: copy.text }));
@@ -1583,12 +1587,12 @@ export async function createApp({
     const state = store.getState();
     if (!state.hint || state.game?.phase !== 'playing') return;
     const beforeHistory = state.game?.history?.length || 0;
+    dismissedHint = null;
     store.dispatch(A.applyHint());
     const after = store.getState();
     if (after.game?.phase !== 'completed' && (after.game?.history?.length || 0) > beforeHistory) {
       play('digit');
     }
-    dismissedHint = null;
     announcer.polite(t('announce.hintApplied'));
     requestAnimationFrame(() => focusBoard());
   }

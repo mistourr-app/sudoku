@@ -198,7 +198,7 @@ export function createPreview(kind = 'game') {
         sayKey: 'hint.nakedSingle',
         params: { row: 5, col: 5, digit: 5 },
       };
-      state.game.hintsUsed = 1;
+      state.game.hintsUsed = 0;
     }
     if (kind === 'fresh') {
       state.game.selection = null;

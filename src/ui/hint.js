@@ -161,7 +161,10 @@ export function createHintView({ mount, onApply, onDismiss }) {
     lastState = state;
     lastView = view;
     const hint = view.hint || state?.hint || null;
-    const visible = Boolean(hint) && !view.dismissed;
+    // Compare identities: after Dismiss the old hint stays in `dismissed` until
+    // a new one arrives. A truthy check would hide every later hint until some
+    // unrelated render fixed it.
+    const visible = Boolean(hint) && hint !== view.dismissed;
     panel.hidden = !visible;
     if (!visible) return;
     const copyText = hintCopy(hint.sayKey, hint.params || {});

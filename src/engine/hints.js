@@ -7,7 +7,16 @@
  * notes; the hint always ends with a concrete number the player can place.
  */
 
-import { boxOf, CELLS, colOf, findConflicts, rowOf } from './grid.js';
+import {
+  boxOf,
+  CELLS,
+  colOf,
+  findConflicts,
+  popcount,
+  rowOf,
+  singleDigit,
+  UNITS,
+} from './grid.js';
 import { setValue } from './board.js';
 import {
   applyStep,
@@ -19,6 +28,82 @@ export const HINT_LIMIT = 3;
 
 function coords(index) {
   return { row: rowOf(index) + 1, col: colOf(index) + 1 };
+}
+
+function unitMeta(unitIndex) {
+  if (unitIndex < 9) return { type: 'row', number: unitIndex + 1 };
+  if (unitIndex < 18) return { type: 'column', number: unitIndex - 8 };
+  return { type: 'box', number: unitIndex - 17 };
+}
+
+/**
+ * A forced placement in the cell the player has selected. Hints check this
+ * before scanning the whole board, so the answer follows the player's focus
+ * when the position supports it.
+ */
+function findCellPlacement(state, index) {
+  const { values, masks } = state;
+  if (!Number.isInteger(index) || index < 0 || index >= CELLS) return null;
+  if (values[index] !== 0) return null;
+  const where = coords(index);
+
+  if (popcount(masks[index]) === 1) {
+    const digit = singleDigit(masks[index]);
+    return {
+      tier: 1,
+      technique: 'nakedSingle',
+      placements: [{ index, digit }],
+      eliminations: [],
+      highlights: {
+        cells: [index],
+        units: [rowOf(index), 9 + colOf(index), 18 + boxOf(index)],
+        digits: [digit],
+      },
+      sayKey: 'hint.nakedSingle',
+      params: { index, row: where.row, col: where.col, digit },
+    };
+  }
+
+  const units = [rowOf(index), 9 + colOf(index), 18 + boxOf(index)];
+  for (const unitIndex of units) {
+    const unit = UNITS[unitIndex];
+    for (let digit = 1; digit <= 9; digit += 1) {
+      const bit = 1 << digit;
+      let seen = false;
+      let only = -1;
+      let count = 0;
+      for (const cell of unit) {
+        if (values[cell] === digit) {
+          seen = true;
+          break;
+        }
+        if (values[cell] === 0 && (masks[cell] & bit) !== 0) {
+          count += 1;
+          only = cell;
+          if (count > 1) break;
+        }
+      }
+      if (seen || count !== 1 || only !== index) continue;
+      const meta = unitMeta(unitIndex);
+      return {
+        tier: 2,
+        technique: 'hiddenSingle',
+        placements: [{ index, digit }],
+        eliminations: [],
+        highlights: { cells: [index], units: [unitIndex], digits: [digit] },
+        sayKey: 'hint.hiddenSingle',
+        params: {
+          unitType: meta.type,
+          unitNumber: meta.number,
+          row: where.row,
+          col: where.col,
+          digit,
+        },
+      };
+    }
+  }
+
+  return null;
 }
 
 function placementParams(step) {
@@ -48,8 +133,14 @@ export function findHint(game) {
   }
 
   const state = createCandidateState(game.board.values);
+  const preferred = Number.isInteger(game.selection) ? game.selection : -1;
   let step = null;
   for (let guard = 0; guard < 200; guard += 1) {
+    // Selected cell first, then the first logical step on the whole board.
+    if (preferred >= 0) {
+      step = findCellPlacement(state, preferred);
+      if (step) break;
+    }
     step = findStep(state);
     if (!step) break;
     if (step.placements.length > 0) break;

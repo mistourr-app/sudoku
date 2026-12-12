@@ -475,16 +475,9 @@ export function reducer(state, action) {
       if (state.hint) return state;
       const hint = findHint(state.game);
       if (!hint) return state;
-      return {
-        ...state,
-        hint,
-        game: {
-          ...state.game,
-          hintsUsed: state.game.hintsUsed + 1,
-          reveals: state.game.reveals + (hint.kind === 'reveal' ? 1 : 0),
-        },
-        error: null,
-      };
+      // The counter belongs to applied hints. Merely showing or dismissing a
+      // hint must not spend one of the three.
+      return { ...state, hint, error: null };
     }
 
     case 'APPLY_HINT': {
@@ -494,7 +487,17 @@ export function reducer(state, action) {
       if (!result.move) {
         return { ...state, hint: null };
       }
-      return commitMove(state, { ...state.game, board: result.board }, result.move, now);
+      return commitMove(
+        state,
+        {
+          ...state.game,
+          board: result.board,
+          hintsUsed: state.game.hintsUsed + 1,
+          reveals: state.game.reveals + (state.hint.kind === 'reveal' ? 1 : 0),
+        },
+        result.move,
+        now,
+      );
     }
 
     case 'SET_SETTING': {

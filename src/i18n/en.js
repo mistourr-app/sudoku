@@ -120,7 +120,7 @@ export const en = {
     legendFixed: 'fixed',
     place: 'Place number',
     dismiss: 'Dismiss',
-    note: "Hints don't count toward best times.",
+    note: "Hints don't count toward best times. A selected cell is checked first; otherwise the hint takes the first logical step on the board.",
     noHints: 'No hints left. You can keep solving, or start a new puzzle.',
     unavailable: 'No hint available for this position.',
     conflict: 'There is a conflict. Fix it before asking for a hint.',
