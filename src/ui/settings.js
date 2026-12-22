@@ -13,29 +13,16 @@ const SIZES = [
   ['m', 'settings.sizeMedium'],
   ['l', 'settings.sizeLarge'],
 ];
-const MOTIONS = [
-  ['system', 'settings.motionSystem'],
-  ['on', 'settings.motionOn'],
-  ['off', 'settings.motionOff'],
-];
 const LOCALES = [
   ['en', 'settings.localeEnglish'],
   ['ru', 'settings.localeRussian'],
 ];
-
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
-}
 
 export function createSettingsView({ mount, onChange, onResetStats }) {
   let segmentedButtons = [];
   let toggles = new Map();
   let helpers = new Map();
   let hapticsView = { supported: true, reason: 'api' };
-  let volumeInput = null;
-  let volumeOutput = null;
-  let pendingVolume = null;
-  let volumeFrame = 0;
   let storageLine = null;
   let resetButton = null;
 
@@ -117,80 +104,6 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
     return button;
   }
 
-  function paintVolume(value) {
-    if (!volumeInput || !volumeOutput) return;
-    const number = Math.round(clamp(Number(value) || 0, 0, 100));
-    volumeInput.value = String(number);
-    volumeInput.style.setProperty('--_fill', `${number}%`);
-    volumeInput.setAttribute('aria-valuetext', `${number}%`);
-    volumeOutput.textContent = `${number}%`;
-  }
-
-  function flushVolume() {
-    if (volumeFrame) {
-      cancelAnimationFrame(volumeFrame);
-      volumeFrame = 0;
-    }
-    if (pendingVolume === null) return;
-    const value = pendingVolume;
-    pendingVolume = null;
-    onChange?.('volume', value);
-  }
-
-  function rangeRow(labelKey, helperKey, id) {
-    const outputId = `${id}-value`;
-    const labelId = `${id}-label`;
-    volumeOutput = createElement('output', {
-      class: 'ds-range__value',
-      id: outputId,
-      for: id,
-      'data-ds-range-output': id,
-      text: '100%',
-    });
-    volumeInput = createElement('input', {
-      class: 'ds-range',
-      id,
-      type: 'range',
-      min: '0',
-      max: '100',
-      step: '1',
-      value: '100',
-      'data-ds-output': outputId,
-      'data-ds-suffix': '%',
-      'aria-labelledby': labelId,
-    });
-    volumeInput.addEventListener('input', () => {
-      const value = Math.round(clamp(Number(volumeInput.value) || 0, 0, 100));
-      paintVolume(value);
-      pendingVolume = value;
-      if (!volumeFrame) {
-        volumeFrame = requestAnimationFrame(() => {
-          volumeFrame = 0;
-          if (pendingVolume === null) return;
-          const next = pendingVolume;
-          pendingVolume = null;
-          onChange?.('volume', next);
-        });
-      }
-    });
-    volumeInput.addEventListener('change', () => {
-      pendingVolume = Math.round(clamp(Number(volumeInput.value) || 0, 0, 100));
-      flushVolume();
-    });
-    const row = createElement('label', {
-      class: 'ds-setting ds-setting--static ds-setting--stack',
-      for: id,
-    }, [
-      createElement('span', { class: 'ds-setting__head' }, [
-        createElement('span', { class: 'ds-setting__label', id: labelId, text: t(labelKey) }),
-        volumeOutput,
-      ]),
-      createElement('span', { class: 'ds-setting__helper', text: t(helperKey) }),
-      volumeInput,
-    ]);
-    return row;
-  }
-
   function hapticsHelper(reason) {
     if (reason === 'ios') return t('settings.hapticsUnavailableIos');
     if (reason === 'android-firefox') return t('settings.hapticsUnavailableFirefox');
@@ -205,8 +118,6 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
     segmentedButtons = [];
     toggles = new Map();
     helpers = new Map();
-    volumeInput = null;
-    volumeOutput = null;
 
     const language = createElement('div', { class: 'ds-settings' }, [
       staticRow(
@@ -232,12 +143,6 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
       ),
       toggleRow('highlightConflicts', 'settings.highlightConflicts', null, 'setting-conflicts'),
       toggleRow('highlightSameDigits', 'settings.highlightSame', null, 'setting-same'),
-      staticRow(
-        'settings.reduceMotion',
-        segmented('reduceMotion', MOTIONS, 'settings.reduceMotion'),
-        null,
-        'setting-motion',
-      ),
       toggleRow('timer', 'settings.timer', 'settings.timerHelper', 'setting-timer'),
     ]);
 
@@ -245,7 +150,6 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
       toggleRow('sound', 'settings.sound', 'settings.soundHelper', 'setting-sound'),
       toggleRow('music', 'settings.ambient', 'settings.ambientHelper', 'setting-ambient'),
       toggleRow('haptics', 'settings.haptics', 'settings.hapticsHelper', 'setting-haptics'),
-      rangeRow('settings.volume', 'settings.volumeHelper', 'setting-volume'),
     ]);
 
     storageLine = createElement('p', {
@@ -339,7 +243,6 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
           : hapticsHelper(hapticsView.reason);
       }
     }
-    paintVolume(settings.volume);
     const available = view.storageAvailable !== false;
     storageLine.hidden = available;
     storageLine.textContent = available ? '' : t('settings.storageUnavailable');

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1C1B18" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A quiet sudoku. Take your time.">
   <meta name="app-env" content="production">
-  <meta name="app-build" content="265a7e5584">
+  <meta name="app-build" content="642ea08d19">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Quiet Sudoku">
@@ -62,7 +62,7 @@
         document.documentElement.dataset.theme = resolved;
         document.documentElement.style.colorScheme = resolved;
         if (data && data.digitSize) document.documentElement.dataset.digitSize = data.digitSize;
-        var motion = (data && data.reduceMotion) || 'system';
+        var motion = (data && data.reduceMotion) || 'off';
         var reduced =
           motion === 'on' ||
           motion === 'reduced' ||

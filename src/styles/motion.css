@@ -1,9 +1,29 @@
-/* Quiet motion: 120–200 ms, ease-out, no bounce, no layout properties.
-   DS owns dialog/sheet/result/backdrop motion; this file keeps only the
-   game-specific accents and sits before the vendor bundle. */
+/* Quiet motion: micro 100–140 ms, structural 240–360 ms, ease-out, no bounce,
+   no layout properties. Micro-interactions keep the DS tokens; the slower
+   screen/dialog/sheet/toast tempo lives in local --game-motion-* tokens and
+   `html`-boosted overrides, because this file sits before the vendor bundle. */
 
 :root {
   --press-shift: var(--ds-motion-shift);
+
+  --game-motion-duration-screen-in: 360ms;
+  --game-motion-duration-screen-out: 240ms;
+  --game-motion-duration-popup-in: 300ms;
+  --game-motion-duration-popup-out: 240ms;
+  --game-motion-duration-panel-in: 280ms;
+  --game-motion-duration-toast-in: 280ms;
+  --game-motion-duration-toast-out: 150ms;
+  --game-motion-duration-popover: 240ms;
+  --game-motion-duration-tooltip: 180ms;
+
+  --game-motion-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --game-motion-ease-in: cubic-bezier(0.4, 0, 0.6, 1);
+
+  --game-motion-shift-screen: 14px;
+  --game-motion-shift-panel: 14px;
+  --game-motion-shift-dialog: 16px;
+  --game-motion-shift-sheet: 20px;
+  --game-motion-scale-fullscreen: 0.985;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -113,13 +133,13 @@
 
 .keypad-mount.is-entering,
 .hint-mount.is-entering {
-  animation: panel-in var(--ds-motion-duration-enter) var(--ds-motion-ease-out);
+  animation: panel-in var(--game-motion-duration-panel-in) var(--game-motion-ease-out);
 }
 
 @keyframes panel-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--game-motion-shift-panel));
   }
 
   to {
@@ -144,18 +164,18 @@
 .screen.is-entering {
   position: relative;
   z-index: 2;
-  animation: screen-in var(--ds-motion-duration-slow) var(--ds-motion-ease-out);
+  animation: screen-in var(--game-motion-duration-screen-in) var(--game-motion-ease-out);
 }
 
 .screen.is-leaving {
   pointer-events: none;
-  animation: screen-out var(--ds-motion-duration-fast) var(--ds-motion-ease-out) forwards;
+  animation: screen-out var(--game-motion-duration-screen-out) var(--game-motion-ease-in) forwards;
 }
 
 @keyframes screen-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(var(--game-motion-shift-screen));
   }
 
   to {
@@ -172,6 +192,120 @@
   to {
     opacity: 0;
   }
+}
+
+/* Vendor dialogs / sheets / pause / backdrop ------------------------------
+   Vendor CSS loads after this file, so specificity is boosted with `html`.
+   Only duration/timing/amplitude are touched: transition-property and
+   transition-behavior: allow-discrete stay vendor-owned. */
+
+html .ds-dialog {
+  transition-duration: var(--game-motion-duration-popup-out);
+  transition-timing-function: var(--game-motion-ease-in);
+}
+
+html .ds-dialog[open] {
+  transition-duration: var(--game-motion-duration-popup-in);
+  transition-timing-function: var(--game-motion-ease-out);
+}
+
+html .ds-dialog__panel {
+  transform: translateY(var(--game-motion-shift-dialog));
+  transition: transform var(--game-motion-duration-popup-out) var(--game-motion-ease-in);
+}
+
+html .ds-dialog[data-ds-variant="sheet"] .ds-dialog__panel {
+  transform: translateY(var(--game-motion-shift-sheet));
+}
+
+html .ds-dialog[data-ds-variant="fullscreen"] .ds-dialog__panel {
+  transform: scale(var(--game-motion-scale-fullscreen));
+}
+
+html .ds-dialog[data-ds-variant="fullscreen"] > .ds-pause {
+  transform: scale(var(--game-motion-scale-fullscreen));
+  transition: transform var(--game-motion-duration-popup-out) var(--game-motion-ease-in);
+}
+
+/* Open rule MUST come after the variant rules above: same specificity (0,3,1). */
+html .ds-dialog[open] .ds-dialog__panel,
+html .ds-dialog[data-ds-variant="fullscreen"][open] > .ds-pause {
+  transform: none;
+  transition-duration: var(--game-motion-duration-popup-in);
+  transition-timing-function: var(--game-motion-ease-out);
+}
+
+html .ds-dialog::backdrop {
+  transition: opacity var(--game-motion-duration-popup-out) var(--game-motion-ease-in);
+}
+
+html .ds-dialog[open]::backdrop {
+  transition-duration: var(--game-motion-duration-popup-in);
+  transition-timing-function: var(--game-motion-ease-out);
+}
+
+/* Override vendor @starting-style with the same new amplitudes. */
+@starting-style {
+  html .ds-dialog[open] {
+    opacity: 0;
+  }
+
+  html .ds-dialog[open] .ds-dialog__panel {
+    transform: translateY(var(--game-motion-shift-dialog));
+  }
+
+  html .ds-dialog[data-ds-variant="sheet"][open] .ds-dialog__panel {
+    transform: translateY(var(--game-motion-shift-sheet));
+  }
+
+  html .ds-dialog[data-ds-variant="fullscreen"][open] .ds-dialog__panel {
+    transform: scale(var(--game-motion-scale-fullscreen));
+  }
+
+  html .ds-dialog[data-ds-variant="fullscreen"][open] > .ds-pause {
+    transform: scale(var(--game-motion-scale-fullscreen));
+  }
+
+  html .ds-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Toast / Result / Popover / Tooltip (vendor components) ------------------ */
+
+html .ds-toast:not(.ds-toast--inline) {
+  animation-duration: var(--game-motion-duration-toast-in);
+  animation-timing-function: var(--game-motion-ease-out);
+}
+
+html .ds-toast.is-leaving {
+  transition-duration: var(--game-motion-duration-toast-out);
+  transition-timing-function: var(--game-motion-ease-in);
+}
+
+html .ds-result {
+  animation-duration: var(--game-motion-duration-popup-in);
+  animation-timing-function: var(--game-motion-ease-out);
+}
+
+html .ds-dialog .ds-result {
+  animation-name: none;
+}
+
+html .ds-dialog[open] .ds-result {
+  animation-name: ds-result-in-dialog;
+  animation-duration: var(--game-motion-duration-popup-in);
+  animation-timing-function: var(--game-motion-ease-out);
+}
+
+html .ds-popover {
+  animation-duration: var(--game-motion-duration-popover);
+  animation-timing-function: var(--game-motion-ease-out);
+}
+
+html .ds-tooltip {
+  animation-duration: var(--game-motion-duration-tooltip);
+  animation-timing-function: var(--game-motion-ease-out);
 }
 
 /* Reduced motion ----------------------------------------------------------

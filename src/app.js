@@ -951,7 +951,7 @@ export async function createApp({
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
       meta.setAttribute('content', themeColor);
     });
-    const motionSetting = settings?.reduceMotion || 'system';
+    const motionSetting = settings?.reduceMotion || 'off';
     const reduced =
       motionSetting === 'on' ||
       motionSetting === 'reduced' ||
@@ -1008,8 +1008,8 @@ export async function createApp({
     if (els.toolbarMount) els.toolbarMount.hidden = completed || hintVisible;
     if (els.status) els.status.hidden = hintVisible || (completed && !uiPending);
     if (els.difficulty) els.difficulty.hidden = completed;
-    if (nextVisible.keypad && !dockVisible.keypad) enterPanel(els.keypadMount, 140);
-    if (nextVisible.hint && !dockVisible.hint) enterPanel(els.hintMount, 160);
+    if (nextVisible.keypad && !dockVisible.keypad) enterPanel(els.keypadMount, 280);
+    if (nextVisible.hint && !dockVisible.hint) enterPanel(els.hintMount, 280);
     dockVisible = { keypad: nextVisible.keypad, hint: nextVisible.hint };
   }
 
@@ -1026,7 +1026,7 @@ export async function createApp({
 
   /**
    * Home and Game share one grid cell in CSS. A route change keeps both alive
-   * for one 200 ms crossfade, then hides the old screen. The outgoing screen is
+   * for one 360 ms crossfade, then hides the old screen. The outgoing screen is
    * inert immediately; callers move focus to the incoming screen as before.
    */
   function updateRouteScreens() {
@@ -1041,7 +1041,7 @@ export async function createApp({
       const from = screenFor(lastRenderedRoute);
       const to = screenFor(route);
       lastRenderedRoute = route;
-      swapScreens(from, to, { duration: 200 });
+      swapScreens(from, to, { duration: 360 });
       return;
     }
     if (!isScreenSwapping()) {

@@ -1,5 +1,5 @@
 /**
- * Shared motion helpers for the 120–200 ms quiet scale.
+ * Shared motion helpers: micro 100–140 ms; structural 240–360 ms.
  *
  * CSS owns the board, dialog and press feedback. JavaScript is only used where
  * a state swap has to be coordinated across elements: screen crossfades,
@@ -43,7 +43,7 @@ export function restartClass(element, className, duration = 140) {
 }
 
 /** Fade/slide a panel in only when it just became visible. */
-export function enterPanel(element, duration = 160, className = 'is-entering') {
+export function enterPanel(element, duration = 280, className = 'is-entering') {
   if (!element || element.hidden) return;
   restartClass(element, className, duration);
 }
@@ -72,7 +72,7 @@ export function isScreenSwapping() {
  * (they share one grid cell), so the page does not jump. The outgoing screen is
  * made inert immediately; callers move focus to the incoming screen.
  */
-export function swapScreens(from, to, { duration = 200 } = {}) {
+export function swapScreens(from, to, { duration = 360 } = {}) {
   finishScreenSwap();
   if (!from || !to || from === to) {
     if (to) {

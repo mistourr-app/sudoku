@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   highlightConflicts: true,
   highlightSameDigits: true,
   autoClearNotes: true,
-  reduceMotion: 'system',
+  reduceMotion: 'off',
   timer: true,
   sound: true,
   music: true,
