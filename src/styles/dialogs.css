@@ -97,7 +97,7 @@
 
 /* At 200-260 px the fixed-width segmented controls leave too little room for
    labels. Stack the control under its text; the sheet already scrolls. */
-/* Digit-size choices read as their own size: S < M < L at a glance. */
+/* Digit-size choices read as their own size: the same 8 at three sizes, s < m < l. */
 .settings .ds-segmented__button[data-setting="digitSize"][data-value="s"] {
   font-size: var(--ds-font-size-sm);
   line-height: 1;
