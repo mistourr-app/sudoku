@@ -471,7 +471,7 @@ export const SOUND_SPECS = Object.freeze({
  *   digit        felt tick under the finger          tap  (8 ms)
  *   note/erase   lighter paper ticks                 tick (6 ms)
  *   undo/redo    paper turns                         tap  (8 ms)
- *   conflict     low thud, priority above place      thud (15 ms)
+ *   conflict     low thud, priority above place      lose (two pulses: 35/90/35 ms)
  *   hint         one warm pulse                      nudge (12 ms)
  *   pause/resume silent, as the old palette was      none
  *   completion   three-beat win pattern              win
@@ -511,7 +511,9 @@ const CUE_META = Object.freeze({
     family: 'feedback',
     cooldownMs: 220,
     priority: 5,
-    haptic: 'thud',
+    // A double pulse reads clearly as a warning on a phone, unlike the single
+    // short `tap` used for a plain digit. `lose` is [35, 90, 35] ms.
+    haptic: 'lose',
   },
   hint: {
     family: 'discovery',

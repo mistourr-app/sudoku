@@ -169,12 +169,20 @@
 }
 
 /* Compact Hint: diagram left, copy right, actions below. The status line is
-   suppressed while Hint replaces the keypad so 360 × 640 does not scroll. */
-@media (max-height: 700px) {
+   suppressed while Hint replaces the keypad so 360 × 640 does not scroll.
+   Height-capped T (portrait ≤820) and D (landscape ≤900) share the same
+   compact panel; phone rules (max-height:700px) stay byte-identical. */
+@media (max-height: 700px),
+       (min-width: 600px) and (orientation: portrait) and (max-height: 820px),
+       (min-width: 1024px) and (orientation: landscape) and (max-height: 900px) {
   .hint {
     position: relative;
     gap: 0;
     padding: var(--ds-space-1) var(--ds-space-2);
+  }
+
+  .hint__note {
+    display: none;
   }
 
   .screen--game:has(.hint-mount:not([hidden])) .game__air {
@@ -252,10 +260,20 @@
   }
 }
 
+/* Expanded compact hint on height-capped T/D keeps the 2 px gap; the phone
+   compact block (max-height:700px) keeps its existing spacing. */
+@media (min-width: 600px) and (orientation: portrait) and (max-height: 820px),
+       (min-width: 1024px) and (orientation: landscape) and (max-height: 900px) {
+  .hint {
+    gap: 2px;
+  }
+}
+
 /* Result evidence --------------------------------------------------------- */
 
 .result__evidence {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--ds-space-4);
   margin-top: var(--ds-space-2);

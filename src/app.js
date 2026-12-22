@@ -273,6 +273,10 @@ function makeEngineApi({ reducerModule, selectorModule, boardModule, statsModule
       typeof boardModule.findConflicts === 'function'
         ? (board) => boardModule.findConflicts(board)
         : () => [],
+    noteConflictsFor:
+      typeof selectorModule.noteConflictsFor === 'function'
+        ? selectorModule.noteConflictsFor
+        : () => new Uint16Array(81),
     recordStarted: statsModule?.recordStarted,
     recordCompleted: statsModule?.recordCompleted,
     emptyStats: statsModule?.emptyStats,
@@ -426,6 +430,19 @@ export async function createApp({
         return localFindConflicts(game.board.values);
       }
     }
+  }
+
+  function noteConflictsFor(state) {
+    const game = state?.game;
+    if (!game || state?.settings?.highlightConflicts === false) return new Uint16Array(81);
+    if (typeof engine.noteConflictsFor === 'function') {
+      try {
+        return engine.noteConflictsFor(game, state.settings);
+      } catch {
+        // fall through
+      }
+    }
+    return new Uint16Array(81);
   }
 
   function conflictKeyFor(state) {
@@ -1042,6 +1059,7 @@ export async function createApp({
 
     const view = {
       conflicts: conflictsFor(next),
+      noteConflicts: noteConflictsFor(next),
       counts: remainingFor(next.game),
       hint: next.hint || null,
       hintCells: normalizeHintCells(next.hint),
@@ -1066,6 +1084,7 @@ export async function createApp({
 
     boardView.update(next, {
       conflicts: view.conflicts,
+      noteConflicts: view.noteConflicts,
       hintCells: view.hintCells,
       pending: Boolean(uiPending),
     });

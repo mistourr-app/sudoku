@@ -15,6 +15,44 @@ function conflictsFor(board) {
   return set;
 }
 
+/** Difficulties where note/given conflicts are surfaced. */
+export const NOTE_CONFLICT_DIFFICULTIES = new Set(['easy', 'medium']);
+
+const noteConflictCache = new WeakMap();
+
+/**
+ * Per-cell mask of note digits that duplicate a given in the same row, column
+ * or box. Only givens count (never player-entered values or hints), and only
+ * for easy/medium puzzles. Returns a zeroed mask otherwise.
+ */
+export function noteConflictsFor(game, settings) {
+  if (settings && settings.highlightConflicts === false) return new Uint16Array(CELLS);
+  const board = game && game.board;
+  const difficulty = game && game.puzzle && game.puzzle.difficulty;
+  if (!board || !NOTE_CONFLICT_DIFFICULTIES.has(difficulty)) return new Uint16Array(CELLS);
+
+  const cached = noteConflictCache.get(board);
+  if (cached && cached.difficulty === difficulty) return cached.masks;
+
+  const masks = new Uint16Array(CELLS);
+  for (let i = 0; i < CELLS; i += 1) {
+    if (board.values[i] !== 0) continue;
+    const notes = board.notes[i];
+    if (!notes) continue;
+    let mask = 0;
+    const peers = PEERS[i];
+    for (let k = 0; k < peers.length; k += 1) {
+      const peer = peers[k];
+      if (board.givens[peer] === 0) continue;
+      const digit = board.values[peer];
+      if (digit !== 0 && (notes & (1 << digit)) !== 0) mask |= 1 << digit;
+    }
+    masks[i] = mask;
+  }
+  noteConflictCache.set(board, { difficulty, masks });
+  return masks;
+}
+
 export function elapsedMs(game, now) {
   if (!game) return 0;
   const timer = game.timer || { elapsedMs: 0, runningSince: null };
@@ -41,6 +79,7 @@ export function cellView(state, index) {
     value: 0,
     notes: [],
     notesMask: 0,
+    noteConflicts: 0,
     given: false,
     conflict: false,
     selected: false,
@@ -67,6 +106,7 @@ export function cellView(state, index) {
     value,
     notes: digitsOf(notesMask & ALL_DIGITS),
     notesMask,
+    noteConflicts: noteConflictsFor(game, state.settings)[index] || 0,
     given: game.board.givens[index] !== 0,
     conflict: conflictsFor(game.board).has(index),
     selected,

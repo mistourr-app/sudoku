@@ -34,6 +34,11 @@
   transform: scale(1);
 }
 
+/* Easy/medium: a note that repeats a given in its row, column or box. */
+.board-note.is-conflict {
+  color: var(--ds-cell-fg-conflict);
+}
+
 .board-note.n1 { grid-area: 1 / 1; }
 .board-note.n2 { grid-area: 1 / 2; }
 .board-note.n3 { grid-area: 1 / 3; }

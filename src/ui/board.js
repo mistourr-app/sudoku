@@ -235,6 +235,8 @@ export function createBoardView({ mount, t, onSelect }) {
           ? view.conflicts
           : new Set(view.conflicts || []);
     const hintCells = new Set(view.hintCells || []);
+    const noteConflicts =
+      settings.highlightConflicts === false ? null : view.noteConflicts || null;
     const selectedValue = selection !== null ? values[selection] : 0;
     const sameDigit = new Set();
     if (settings.highlightSameDigits !== false && selectedValue) {
@@ -330,10 +332,15 @@ export function createBoardView({ mount, t, onSelect }) {
 
       const noteGroup = noteGroups[i];
       const noteVisible = !value && mask !== 0;
+      const conflictMask = noteConflicts ? Number(noteConflicts[i]) || 0 : 0;
       for (let digit = 1; digit <= 9; digit += 1) {
         const on = noteVisible && Boolean(mask & (1 << digit));
         const node = noteGroup[digit - 1];
         if (node.classList.contains('is-on') !== on) node.classList.toggle('is-on', on);
+        const noteConflict = on && Boolean(conflictMask & (1 << digit));
+        if (node.classList.contains('is-conflict') !== noteConflict) {
+          node.classList.toggle('is-conflict', noteConflict);
+        }
       }
     }
 

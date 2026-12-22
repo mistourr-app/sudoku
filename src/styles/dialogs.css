@@ -1,5 +1,73 @@
 /* Settings content spacing and statistics table. Sheet chrome is Quiet Grid. */
 
+:root {
+  --sheet-content-max: 640px;
+}
+
+/* Sheets on tablet/desktop: full-width bottom sheet with centered content
+   column. Phone (< 600) keeps the vendor 430 px sheet. */
+@media (min-width: 600px) {
+  dialog.ds-dialog[data-ds-variant="sheet"] {
+    padding: 0;
+    place-items: end center;
+  }
+
+  dialog.ds-dialog[data-ds-variant="sheet"] .ds-dialog__panel {
+    width: 100%;
+    max-width: none;
+    max-height: min(88vh, calc(var(--app-height, 100svh) - 8px));
+    max-height: min(88svh, calc(var(--app-height, 100svh) - 8px));
+  }
+
+  dialog.ds-dialog[data-ds-variant="sheet"] .ds-dialog__header,
+  dialog.ds-dialog[data-ds-variant="sheet"] .ds-dialog__body,
+  dialog.ds-dialog[data-ds-variant="sheet"] .ds-dialog__footer {
+    padding-inline: max(24px, calc((100% - var(--sheet-content-max)) / 2));
+  }
+
+  dialog.ds-dialog[data-ds-variant="sheet"] .ds-dialog__body > * {
+    width: 100%;
+    max-width: var(--sheet-content-max);
+    margin-inline: auto;
+  }
+
+  dialog.ds-dialog[data-ds-variant="sheet"] .ds-dialog__footer > .ds-button {
+    width: min(100%, var(--sheet-content-max));
+    align-self: center;
+  }
+
+  /* Generic centered confirm (not a sheet). */
+  dialog.ds-dialog:not([data-ds-variant]) .ds-dialog__panel {
+    width: min(100%, var(--sheet-content-max));
+    max-height: calc(var(--app-height, 100svh) - 48px);
+  }
+
+  /* Pause: fullscreen chrome stays edge to edge; the content column is 640. */
+  dialog.ds-dialog[data-ds-variant="fullscreen"] .ds-pause__inner {
+    max-width: var(--sheet-content-max);
+  }
+}
+
+@media (max-height: 540px) {
+  dialog.ds-dialog[data-ds-variant="sheet"] .ds-dialog__panel {
+    max-height: calc(var(--app-height, 100svh) - 8px);
+  }
+
+  dialog.ds-dialog[data-ds-variant="sheet"] .ds-dialog__header,
+  dialog.ds-dialog[data-ds-variant="sheet"] .ds-dialog__body,
+  dialog.ds-dialog[data-ds-variant="sheet"] .ds-dialog__footer {
+    padding-inline: max(16px, calc((100% - var(--sheet-content-max)) / 2));
+  }
+
+  dialog.ds-dialog:not([data-ds-variant]) .ds-dialog__panel {
+    max-height: calc(var(--app-height, 100svh) - 8px);
+  }
+
+  dialog.ds-dialog {
+    padding: 8px;
+  }
+}
+
 .settings {
   display: flex;
   flex-direction: column;

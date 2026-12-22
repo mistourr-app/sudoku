@@ -43,6 +43,13 @@
 
 /* Game --------------------------------------------------------------------- */
 
+:root {
+  --game-board-max: 430px;
+  --game-board-size: 100%;
+  --game-chrome-h: 368px;
+  --home-inner-max: 430px;
+}
+
 .screen--game {
   --screen-pad-inline: max(var(--ds-layout-page-pad), env(safe-area-inset-right));
   /* Figma 2243:13115: 20 px from the toolbar to the frame edge. The dock is
@@ -138,7 +145,9 @@
   margin-top: var(--game-gap-hint);
 }
 
-@media (min-width: 900px) {
+/* Legacy 900 px height cap stays only for the narrow landscape window band
+   (900–1023.98 px) that is not covered by the T/D rules below. */
+@media (min-width: 900px) and (orientation: landscape) and (max-width: 1023.98px) {
   .screen--game {
     /* 900 px high desktops cannot hold a 560 px board plus the 56 px appbar,
        20 px status, 40 px board gap, 118 px keypad, 73 px toolbar gap, 44 px
@@ -146,6 +155,227 @@
        desktops; taller windows keep the full 560 px. */
     --ds-layout-board-max: min(560px, max(280px, calc(var(--app-height, 100svh) - 379px)));
     align-items: center;
+  }
+}
+
+/* Tablet portrait (T, min-width 600) and desktop landscape (D, min-width 1024).
+   Composition stays one centered column; the board is capped by width and
+   height, and dock/status/error/appbar follow the board width. */
+@media (min-width: 600px) and (orientation: portrait), (min-width: 1024px) and (orientation: landscape) {
+  .screen--game {
+    --ds-layout-page-pad: 24px;
+    --game-gap-toolbar: var(--ds-space-6);
+    --game-board-size: min(
+      var(--game-board-max),
+      calc(100vh - var(--game-chrome-h)),
+      calc(100vw - 2 * var(--ds-layout-page-pad))
+    );
+    --game-board-size: min(
+      var(--game-board-max),
+      calc(var(--app-height, 100svh) - var(--game-chrome-h)),
+      calc(100vw - 2 * var(--ds-layout-page-pad))
+    );
+    --ds-layout-key-gap: 12px;
+    --ds-layout-key-w: min(
+      104px,
+      calc((var(--game-board-size) - 4 * var(--ds-layout-key-gap)) / 5)
+    );
+    --ds-layout-key-h: clamp(52px, calc(var(--game-board-size) / 9), 68px);
+  }
+
+  .screen--game .board-mount,
+  .screen--game .game-status,
+  .screen--game .game-error,
+  .screen--game .game__dock,
+  .screen--game > .ds-appbar {
+    max-width: none;
+    width: min(100%, var(--game-board-size));
+    margin-inline: auto;
+  }
+
+  .screen--game .board-mount {
+    justify-self: center;
+  }
+
+  .screen--game .hint__text {
+    max-width: none;
+  }
+
+  .screen--game .tool {
+    min-height: 48px;
+    max-width: 72px;
+  }
+}
+
+/* T ceilings: 600 px below 800, 640 px from 800 (QA table: 800x1280 = 640). */
+@media (min-width: 600px) and (orientation: portrait) {
+  :root,
+  .screen--game {
+    --game-board-max: 600px;
+  }
+}
+
+@media (min-width: 800px) and (orientation: portrait) {
+  :root,
+  .screen--game {
+    --game-board-max: 640px;
+  }
+}
+
+/* D: desktop / wide landscape. */
+@media (min-width: 1024px) and (orientation: landscape) {
+  :root,
+  .screen--game {
+    --game-board-max: 640px;
+  }
+
+  .screen--game .tool {
+    max-width: 80px;
+  }
+}
+
+/* D-short: compress vertical gaps on short desktop windows so the board grows. */
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 820px) {
+  :root,
+  .screen--game {
+    --game-chrome-h: 328px;
+  }
+
+  .screen--game {
+    --game-gap-board: var(--ds-space-5);
+    --game-gap-toolbar: var(--ds-space-4);
+    --game-gap-hint: var(--ds-space-2);
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    --ds-layout-key-gap: 10px;
+    --ds-layout-key-h: clamp(50px, calc(var(--game-board-size) / 9), 60px);
+  }
+}
+
+/* T height-capped: the hint gap compresses like D-short. */
+@media (min-width: 600px) and (orientation: portrait) and (max-height: 820px) {
+  .screen--game {
+    --game-gap-hint: var(--ds-space-2);
+  }
+}
+
+/* Error state in T/D: status yields to the alert, gaps compress, the error
+   line stays one 44 px tap row. Must come after the gap rules above. */
+@media (min-width: 600px) and (orientation: portrait),
+       (min-width: 1024px) and (orientation: landscape) {
+  .screen--game:has(.game-error:not([hidden])) .game-status {
+    display: none;
+  }
+
+  .screen--game:has(.game-error:not([hidden])) .game-error {
+    margin-bottom: 0;
+    min-height: var(--ds-layout-tap-min);
+  }
+
+  .screen--game .game-error__text {
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-font-line-heading);
+  }
+
+  .screen--game:has(.game-error:not([hidden])) .game-error .ds-button {
+    min-width: var(--ds-layout-tap-min);
+    min-height: var(--ds-layout-tap-min);
+  }
+
+  .screen--game:has(.game-error:not([hidden])) {
+    --game-gap-board: var(--ds-space-4);
+    --game-gap-toolbar: var(--ds-space-4);
+  }
+}
+
+/* D-short error: 8 px gaps win over the 16 px rule above. */
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 820px) {
+  .screen--game:has(.game-error:not([hidden])) {
+    --game-gap-board: var(--ds-space-2);
+    --game-gap-toolbar: var(--ds-space-2);
+  }
+}
+
+/* Home: tablet portrait and desktop use one wider centered column with a
+   full-width background art band. Phone (< 600) is untouched. */
+@media (min-width: 600px) and (orientation: portrait), (min-width: 1024px) {
+  :root {
+    --home-inner-max: 560px;
+  }
+
+  .screen--home .ds-home__inner {
+    max-width: var(--home-inner-max);
+    margin-inline: auto;
+    padding-inline: clamp(24px, 5vw, 64px);
+  }
+
+  .screen--home .ds-home__art {
+    left: 0;
+    width: 100%;
+    height: min(60vh, 560px);
+    height: min(60svh, 560px);
+    max-height: none;
+    aspect-ratio: auto;
+    transform: none;
+  }
+
+  .screen--home .ds-home__art-image {
+    background-size: cover;
+    background-position: center 30%;
+  }
+
+  .screen--home .ds-home__brand {
+    padding-top: clamp(32px, 10svh, 104px);
+  }
+
+  .screen--home .ds-home__wordmark {
+    font-size: clamp(40px, 7vw, 64px);
+  }
+
+  .screen--home .ds-home__row {
+    min-height: 64px;
+  }
+
+  .screen--home .ds-home__label {
+    font-size: var(--ds-font-size-2xl);
+  }
+
+  .screen--home .ds-home__footer {
+    padding-top: var(--ds-space-4);
+  }
+
+  .screen--home .ds-home__link {
+    font-size: var(--ds-font-size-md);
+    min-height: 48px;
+  }
+}
+
+@media (min-width: 820px) and (orientation: portrait), (min-width: 1024px) {
+  :root {
+    --home-inner-max: 640px;
+  }
+}
+
+/* Low-height wide Home: compress the vertical rhythm, keep the width. */
+@media (min-width: 1024px) and (max-height: 700px) {
+  .screen--home .ds-home__art {
+    height: min(50vh, 360px);
+    height: min(50svh, 360px);
+  }
+
+  .screen--home .ds-home__brand {
+    padding-top: 24px;
+  }
+
+  .screen--home .ds-home__wordmark {
+    font-size: clamp(36px, 5vw, 48px);
+  }
+
+  .screen--home .ds-home__row {
+    min-height: 52px;
+  }
+
+  .screen--home .ds-home__footer {
+    padding-top: var(--ds-space-2);
   }
 }
 
