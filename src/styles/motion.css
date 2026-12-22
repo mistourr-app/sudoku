@@ -148,6 +148,16 @@
   }
 }
 
+/* Board shift when the dock swaps keypad <-> hint. JS (shiftOnLayoutChange)
+   measures the board before/after the swap and sets a starting translateY
+   inline (no class yet, so no transition), forces one reflow, then adds this
+   class and clears the inline transform so the board eases to its new slot
+   in step with panel-in. Transform only; the layout itself changes at once. */
+
+.board-mount.is-shifting {
+  transition: transform var(--game-motion-duration-panel-in) var(--game-motion-ease-out);
+}
+
 /* Screens ----------------------------------------------------------------
    Home and Game share one grid cell. During a route change they overlap for
    one quiet crossfade instead of stacking and pushing the page. */
@@ -328,6 +338,10 @@ html .ds-tooltip {
   .board-note {
     transition: none !important;
   }
+
+  .board-mount.is-shifting {
+    transition: none !important;
+  }
 }
 
 [data-motion="reduced"] .ds-cell__value.is-entering,
@@ -342,5 +356,9 @@ html .ds-tooltip {
 }
 
 [data-motion="reduced"] .board-note {
+  transition: none !important;
+}
+
+[data-motion="reduced"] .board-mount.is-shifting {
   transition: none !important;
 }

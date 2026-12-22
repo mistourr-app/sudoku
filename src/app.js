@@ -40,6 +40,7 @@ import {
   enterPanel,
   finishScreenSwap,
   isScreenSwapping,
+  shiftOnLayoutChange,
   swapScreens,
 } from './ui/motion.js';
 import { createFeedback } from './styles/vendor/quiet-grid/quiet-grid-feedback.js';
@@ -993,7 +994,7 @@ export async function createApp({
     if (els.difficultyText) els.difficultyText.textContent = label;
   }
 
-  function updateHintAndDock(state, view) {
+  function updateHintAndDock(state, view, boardTopBefore) {
     const game = state?.game;
     const completed = game?.phase === 'completed';
     const hintVisible = Boolean(
@@ -1003,13 +1004,35 @@ export async function createApp({
       keypad: !hintVisible && !completed,
       hint: hintVisible,
     };
-    if (els.keypadMount) els.keypadMount.hidden = !nextVisible.keypad;
-    if (els.hintMount) els.hintMount.hidden = !nextVisible.hint;
-    if (els.toolbarMount) els.toolbarMount.hidden = completed || hintVisible;
-    if (els.status) els.status.hidden = hintVisible || (completed && !uiPending);
-    if (els.difficulty) els.difficulty.hidden = completed;
-    if (nextVisible.keypad && !dockVisible.keypad) enterPanel(els.keypadMount, 280);
-    if (nextVisible.hint && !dockVisible.hint) enterPanel(els.hintMount, 280);
+    const previousVisible = dockVisible;
+    const applyVisibility = () => {
+      if (els.keypadMount) els.keypadMount.hidden = !nextVisible.keypad;
+      if (els.hintMount) els.hintMount.hidden = !nextVisible.hint;
+      if (els.toolbarMount) els.toolbarMount.hidden = completed || hintVisible;
+      if (els.status) els.status.hidden = hintVisible || (completed && !uiPending);
+      if (els.difficulty) els.difficulty.hidden = completed;
+    };
+    // Swapping keypad <-> hint changes the dock height, so the board above it
+    // shifts in the flex column. Ease that shift with a transform FLIP only
+    // for a live hint open/close while playing: never on first paint, route
+    // change, pause or completion, and the helper skips it when the board did
+    // not actually move (height-capped T/D where .game__air is already 0).
+    const liveHintSwap =
+      hasRendered &&
+      route === 'game' &&
+      game?.phase === 'playing' &&
+      previousVisible.hint !== nextVisible.hint &&
+      previousVisible.keypad !== nextVisible.keypad;
+    if (liveHintSwap) {
+      shiftOnLayoutChange(els.boardMount, applyVisibility, {
+        duration: 280,
+        beforeTop: boardTopBefore,
+      });
+    } else {
+      applyVisibility();
+    }
+    if (nextVisible.keypad && !previousVisible.keypad) enterPanel(els.keypadMount, 280);
+    if (nextVisible.hint && !previousVisible.hint) enterPanel(els.hintMount, 280);
     dockVisible = { keypad: nextVisible.keypad, hint: nextVisible.hint };
   }
 
@@ -1101,6 +1124,10 @@ export async function createApp({
       hintsLeft: view.hintsLeft,
       pending: Boolean(uiPending),
     });
+    // hintView.update may hide or fill the hint panel before the dock toggles
+    // `hidden`, so the board's pre-transition visual position must be read now.
+    const boardTopBefore = els.boardMount && route === 'game' && !els.gameScreen?.hidden;
+    const boardTop = boardTopBefore ? els.boardMount.getBoundingClientRect().top : null;
     hintView.update(next, {
       hint: view.hint,
       hintCells: view.hintCells,
@@ -1116,7 +1143,7 @@ export async function createApp({
       pending: Boolean(uiPending),
       visible: route === 'game',
     });
-    updateHintAndDock(next, view);
+    updateHintAndDock(next, view, boardTop);
     updateError(next);
     syncAmbient(next);
 

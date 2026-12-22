@@ -48,6 +48,63 @@ export function enterPanel(element, duration = 280, className = 'is-entering') {
   restartClass(element, className, duration);
 }
 
+const shiftStates = new WeakMap();
+
+/**
+ * FLIP shift for an element whose position changes because a sibling in the
+ * same flex column grew or shrank (the board when the dock swaps keypad and
+ * hint). `mutate` applies the DOM change; if that moved `element`, it is
+ * translated back to its previous visual position and eased to the new one
+ * with a transform-only transition driven by `className` in motion.css.
+ * A new call during an unfinished shift resumes from the in-flight position,
+ * so rapid open/close never snaps or leaves a stale transform behind.
+ */
+export function shiftOnLayoutChange(
+  element,
+  mutate,
+  { duration = 280, className = 'is-shifting', beforeTop } = {},
+) {
+  if (!element) {
+    if (mutate) mutate();
+    return false;
+  }
+  // Callers that update the DOM inside `mutate`'s subtree before calling in
+  // pass the pre-update visual top as `beforeTop`; otherwise measure here.
+  const before = Number.isFinite(beforeTop) ? beforeTop : element.getBoundingClientRect().top;
+  const pending = shiftStates.get(element);
+  if (pending) pending.cancel();
+  element.classList.remove(className);
+  if (element.style.transform) element.style.transform = '';
+  if (mutate) mutate();
+  const after = element.getBoundingClientRect().top;
+  const delta = before - after;
+  if (isReducedMotion() || duration <= 0 || Math.abs(delta) < 0.5) return false;
+
+  element.style.transform = `translateY(${delta}px)`;
+  void element.offsetWidth;
+  element.classList.add(className);
+  element.style.transform = '';
+
+  let timer = 0;
+  const finish = () => {
+    const state = shiftStates.get(element);
+    if (!state || state.finish !== finish) return;
+    shiftStates.delete(element);
+    clearTimeout(timer);
+    element.removeEventListener('transitionend', onEnd);
+    element.classList.remove(className);
+    element.style.transform = '';
+  };
+  const onEnd = (event) => {
+    if (event.target !== element || event.propertyName !== 'transform') return;
+    finish();
+  };
+  element.addEventListener('transitionend', onEnd);
+  timer = setTimeout(finish, duration + 80);
+  shiftStates.set(element, { finish, cancel: finish });
+  return true;
+}
+
 /** Remove a pending screen crossfade without leaving either screen hidden. */
 export function finishScreenSwap() {
   if (!screenState) return;
