@@ -57,20 +57,19 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
     return group;
   }
 
-  function staticRow(labelKey, control, helperKey, id) {
+  function staticRow(labelKey, control, id) {
     return createElement('div', { class: 'ds-setting ds-setting--static' }, [
       createElement('div', { class: 'ds-setting__text' }, [
         createElement('span', { class: 'ds-setting__label', id, text: t(labelKey) }),
-        helperKey ? createElement('span', { class: 'ds-setting__helper', text: t(helperKey) }) : null,
       ]),
       createElement('div', { class: 'ds-setting__control' }, [control]),
     ]);
   }
 
-  function toggleRow(key, labelKey, helperKey, id) {
-    const helperId = helperKey ? `${id}-helper` : undefined;
-    const helper = helperKey
-      ? createElement('span', { class: 'ds-setting__helper', id: helperId, text: t(helperKey) })
+  function toggleRow(key, labelKey, id, { reasonHelper = false } = {}) {
+    const helperId = reasonHelper ? `${id}-helper` : undefined;
+    const helper = reasonHelper
+      ? createElement('span', { class: 'ds-setting__helper', id: helperId, hidden: true })
       : null;
     const button = createElement(
       'button',
@@ -80,7 +79,6 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
         role: 'switch',
         'aria-checked': 'false',
         'aria-labelledby': id,
-        'aria-describedby': helperId,
         'data-setting': key,
       },
       [
@@ -100,14 +98,25 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
       onChange?.(key, !pressed);
     });
     toggles.set(key, button);
-    if (helper) helpers.set(key, { node: helper, textKey: helperKey });
+    if (helper) helpers.set(key, { node: helper, button });
     return button;
   }
 
-  function hapticsHelper(reason) {
+  function hapticsReasonText(reason) {
     if (reason === 'ios') return t('settings.hapticsUnavailableIos');
     if (reason === 'android-firefox') return t('settings.hapticsUnavailableFirefox');
     return t('settings.hapticsUnavailable');
+  }
+
+  function paintHapticsReason() {
+    const hapticsSupported = hapticsView.supported !== false;
+    const helper = helpers.get('haptics');
+    if (!helper) return;
+    const reasonText = hapticsSupported ? '' : hapticsReasonText(hapticsView.reason);
+    helper.node.textContent = reasonText;
+    helper.node.hidden = !reasonText;
+    if (reasonText) helper.button.setAttribute('aria-describedby', helper.node.id);
+    else helper.button.removeAttribute('aria-describedby');
   }
 
   /**
@@ -123,33 +132,26 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
       staticRow(
         'settings.language',
         segmented('locale', LOCALES, 'settings.language'),
-        null,
         'setting-language',
       ),
     ]);
 
     const appearance = createElement('div', { class: 'ds-settings' }, [
-      staticRow(
-        'settings.theme',
-        segmented('theme', THEMES, 'settings.theme'),
-        'settings.themeHelper',
-        'setting-theme',
-      ),
+      staticRow('settings.theme', segmented('theme', THEMES, 'settings.theme'), 'setting-theme'),
       staticRow(
         'settings.digitSize',
         segmented('digitSize', SIZES, 'settings.digitSize'),
-        'settings.sizeHelper',
         'setting-size',
       ),
-      toggleRow('highlightConflicts', 'settings.highlightConflicts', null, 'setting-conflicts'),
-      toggleRow('highlightSameDigits', 'settings.highlightSame', null, 'setting-same'),
-      toggleRow('timer', 'settings.timer', 'settings.timerHelper', 'setting-timer'),
+      toggleRow('highlightConflicts', 'settings.highlightConflicts', 'setting-conflicts'),
+      toggleRow('highlightSameDigits', 'settings.highlightSame', 'setting-same'),
+      toggleRow('timer', 'settings.timer', 'setting-timer'),
     ]);
 
     const sound = createElement('div', { class: 'ds-settings' }, [
-      toggleRow('sound', 'settings.sound', 'settings.soundHelper', 'setting-sound'),
-      toggleRow('music', 'settings.ambient', 'settings.ambientHelper', 'setting-ambient'),
-      toggleRow('haptics', 'settings.haptics', 'settings.hapticsHelper', 'setting-haptics'),
+      toggleRow('sound', 'settings.sound', 'setting-sound'),
+      toggleRow('music', 'settings.ambient', 'setting-ambient'),
+      toggleRow('haptics', 'settings.haptics', 'setting-haptics', { reasonHelper: true }),
     ]);
 
     storageLine = createElement('p', {
@@ -211,6 +213,7 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
     ]);
 
     mount.replaceChildren(body);
+    paintHapticsReason();
   }
 
   build();
@@ -236,12 +239,7 @@ export function createSettingsView({ mount, onChange, onResetStats }) {
         'aria-checked',
         String(hapticsSupported && Boolean(settings.haptics)),
       );
-      const helper = helpers.get('haptics');
-      if (helper) {
-        helper.node.textContent = hapticsSupported
-          ? t(helper.textKey)
-          : hapticsHelper(hapticsView.reason);
-      }
+      paintHapticsReason();
     }
     const available = view.storageAvailable !== false;
     storageLine.hidden = available;
