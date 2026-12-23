@@ -34,7 +34,6 @@ import { createPauseView } from './ui/pause.js';
 import { createSheet } from './ui/sheet.js';
 import { createAnnouncer } from './ui/announce.js';
 import { createViewport } from './ui/viewport.js';
-import { installKeyboard } from './ui/keyboard.js';
 import { createIcon, createElement } from './ui/icons.js';
 import {
   enterPanel,
@@ -1962,35 +1961,6 @@ export async function createApp({
   window.addEventListener('resize', onResize, { passive: true });
   window.addEventListener('orientationchange', onResize, { passive: true });
 
-  const keyboard = installKeyboard({
-    getState: () => store.getState(),
-    isActive: () => route === 'game' && !uiPending,
-    boardView,
-    onSelect: (index) => {
-      if (route !== 'game') return;
-      store.dispatch(A.select(index));
-      boardView.focusCell(index, { select: false });
-    },
-    onMove: (dr, dc) => {
-      const before = store.getState();
-      if (before.game?.phase !== 'playing') return;
-      store.dispatch(A.moveSelection(dr, dc));
-      const after = store.getState();
-      if (Number.isInteger(after.game?.selection)) {
-        boardView.focusCell(after.game.selection, { select: false });
-      }
-    },
-    onDigit: (digit) => handleDigit(digit),
-    onErase: handleErase,
-    onToggleNotes: handleToggleNotes,
-    onUndo: handleUndo,
-    onRedo: handleRedo,
-    onHint: handleHint,
-    onPause: handlePauseButton,
-    onNeedSelection: () => announcer.assertive(t('announce.noSelection')),
-    onGiven: () => announcer.polite(t('announce.given')),
-  });
-
   const tick = () => {
     const state = store.getState();
     if (
@@ -2110,7 +2080,6 @@ export async function createApp({
       clearInterval(checkpointInterval);
       clearPendingTimer();
       finishScreenSwap();
-      keyboard.destroy();
       viewport.destroy();
       workerClient?.destroy();
       gameAutosave?.cancel();

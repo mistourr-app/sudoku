@@ -52,8 +52,7 @@ export const en = {
     time: 'Time',
     timerOff: 'Timer off',
     boardLabel: 'Sudoku, {difficulty}',
-    boardHelp:
-      'Use arrow keys or W A S D to move. Press 1 to 9 to enter a number. Press N for notes, Backspace to erase, U to undo, R to redo, H for a hint, and P to pause.',
+    boardHelp: 'Sudoku board. Select a cell, then use the number pad below.',
   },
 
   status: {
@@ -78,12 +77,12 @@ export const en = {
     erase: 'Erase',
     pause: 'Pause',
     notesAria: 'Notes',
-    undoAria: 'Undo (U)',
-    redoAria: 'Redo (R)',
+    undoAria: 'Undo',
+    redoAria: 'Redo',
     hintAria: 'Hint, {count} left',
     hintAriaNone: 'Hint, no hints left',
-    eraseAria: 'Erase (Backspace)',
-    pauseAria: 'Pause game (P)',
+    eraseAria: 'Erase',
+    pauseAria: 'Pause game',
   },
 
   keypad: {
@@ -204,7 +203,7 @@ export const en = {
       '<h3>Goal</h3>',
       '<p>Fill the 9×9 grid so every row, every column and every 3×3 box contains the digits 1 to 9 exactly once. Each puzzle has one solution, and the given numbers cannot be changed. Difficulty is set by the techniques a puzzle needs, not just by the number of empty cells.</p>',
       '<h3>Entering numbers</h3>',
-      '<p>Tap a cell, then a digit on the pad. Tapping the same digit again erases it; Backspace clears the selected cell. The pad shows how many of each digit are still to be placed. Once all nine are on the board, that key goes quiet.</p>',
+      '<p>Tap a cell, then a digit on the pad. Tapping the same digit again erases it. The pad shows how many of each digit are still to be placed. Once all nine are on the board, that digit goes quiet.</p>',
       '<h3>Notes</h3>',
       '<p>Notes mode turns digits into small candidate marks. A cell can hold several notes. When you place a number, the same note is removed automatically from its row, column and box.</p>',
       '<h3>Conflicts</h3>',
@@ -213,8 +212,6 @@ export const en = {
       '<p>Each puzzle gives three hints. A hint explains a logical step — a naked single or a hidden single, for example — and places the correct number. If no logical step exists, the game openly takes the next number from the solution. A puzzle solved with hints does not count toward your best time.</p>',
       '<h3>Time and pause</h3>',
       '<p>The clock starts with your first move. Pause hides the board and stops the clock; the puzzle is saved on this device. The timer can be turned off in Settings. Best times count only clean solves, with no hints and the timer on.</p>',
-      '<h3>Keyboard</h3>',
-      '<p>Arrow keys or W A S D move. 1–9 enters a number. N toggles notes, Backspace erases, U undoes, R redoes, H shows a hint, P pauses.</p>',
     ].join(''),
   },
 
@@ -301,8 +298,6 @@ export const en = {
     noAccount: 'No account. No ads. No analytics.',
     offline: 'Works offline after the first load.',
     saved: 'Settings are saved on this device.',
-    keyboard: 'Keyboard',
-    keyboardHelp: 'Arrow keys move. 1–9 places a number. N toggles notes. U undoes. R redoes. Backspace erases.',
   },
 
   stats: {
