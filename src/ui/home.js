@@ -12,7 +12,7 @@ export function homeIndex(number) {
 
 /**
  * Pure view model for the home screen. Tests use it without a DOM; createHomeView
- * applies it to the existing nodes so focus and keyboard behaviour survive updates.
+ * applies it to the existing nodes so focus behaviour survives updates.
  */
 export function homeModel(state, view = {}) {
   const game = view.savedGame || null;
